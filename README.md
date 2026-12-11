@@ -1,7 +1,6 @@
-# Evidence-Grounded Research & Verification Agent (Option A04)
+# Evidence-Grounded Research & Verification Agent 
 
-An offline-first AI verification system developed for the **Complex Computing Problem (CCP)** in *Introduction to Artificial Intelligence* (5th Semester, Department of Computer Science / AI, UMT).
-
+An offline-first AI verification system developed for the **Complex Computing Problem (CCP)** in *Introduction to Artificial Intelligence* 
 ## Problem Overview
 Standard retrieval pipelines frequently hallucinate answers on unanswerable queries, fail to decompose multi-part research questions, and treat unverified blogs equally with official reports. This agent solves all three issues using **PEAS Agent Architecture**, **Multi-Factor Heuristic Search**, and **Deterministic Logic Verification Rules**.
 

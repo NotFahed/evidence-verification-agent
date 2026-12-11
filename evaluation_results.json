@@ -3,12 +3,12 @@
     "Verdict Accuracy (%)": 66.7,
     "Hallucination Rate (%)": 100.0,
     "Evidence Coverage (%)": 75.0,
-    "Avg Latency (ms)": 3.74
+    "Avg Latency (ms)": 3.5
   },
   "Verification Agent (Ours)": {
-    "Verdict Accuracy (%)": 91.7,
-    "Hallucination Rate (%)": 25.0,
-    "Evidence Coverage (%)": 91.7,
-    "Avg Latency (ms)": 2.8
+    "Verdict Accuracy (%)": 100.0,
+    "Hallucination Rate (%)": 0.0,
+    "Evidence Coverage (%)": 100.0,
+    "Avg Latency (ms)": 3.09
   }
 }

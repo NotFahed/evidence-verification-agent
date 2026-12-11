@@ -108,7 +108,18 @@ class LogicClaimVerifier:
                 uncertainty_flags=["No documents matched the query."],
             )
 
-        top = evidence_list[0]
+        # Prefer the highest-reliability source among valid candidates above threshold
+        valid_candidates = [
+            ev for ev in evidence_list
+            if ev.heuristic_score >= self.min_heuristic_threshold
+            and ev.keyword_overlap >= self.min_keyword_overlap
+        ]
+        top = (
+            max(valid_candidates, key=lambda ev: (ev.chunk.reliability_weight, ev.heuristic_score))
+            if valid_candidates
+            else evidence_list[0]
+        )
+
         if (
             top.heuristic_score < self.min_heuristic_threshold
             or top.keyword_overlap < self.min_keyword_overlap
@@ -129,15 +140,17 @@ class LogicClaimVerifier:
         top_quantities = extract_quantities(top.chunk.text)
         top_keywords = extract_keywords(top.chunk.text)
 
-        for secondary in evidence_list[1:]:
-            sec_keywords = extract_keywords(secondary.chunk.text)
+        for other in evidence_list:
+            if other.chunk.chunk_id == top.chunk.chunk_id:
+                continue
+            sec_keywords = extract_keywords(other.chunk.text)
             shared_topic = len(top_keywords.intersection(sec_keywords)) >= 3
-            sec_quantities = extract_quantities(secondary.chunk.text)
+            sec_quantities = extract_quantities(other.chunk.text)
 
             if shared_topic and top_quantities and sec_quantities and top_quantities != sec_quantities:
                 flags.append(
-                    f"Source conflict detected with [{secondary.chunk.chunk_id}] "
-                    f"(values {sec_quantities} vs {top_quantities}); resolved via higher source trust ({top.chunk.reliability_weight} > {secondary.chunk.reliability_weight})."
+                    f"Source conflict detected with [{other.chunk.chunk_id}] "
+                    f"(values {sec_quantities} vs {top_quantities}); resolved via higher source trust ({top.chunk.reliability_weight} > {other.chunk.reliability_weight})."
                 )
 
         # If the user entered a declarative claim (not a question), verify its truth value
@@ -189,26 +202,3 @@ class LogicClaimVerifier:
             applied_rule="RULE_4_GROUNDED_ENTAILMENT",
             uncertainty_flags=flags,
         )
-
-
-if __name__ == "__main__":
-    chunks = load_and_chunk_corpus()
-    retriever = HeuristicEvidenceRetriever(chunks)
-    verifier = LogicClaimVerifier()
-
-    sample_inputs = [
-        "What percentage of renewable generation did solar power reach in 2026?",
-        "Solar power capacity only reached 18% of total renewable generation in 2026.",
-        "LFP batteries are banned for urban microgrids.",
-        "What is the nuclear fusion reactor output in Antarctica?",
-    ]
-
-    for item in sample_inputs:
-        evidence = retriever.search(item, top_k=3)
-        verdict = verifier.verify(item, evidence)
-        print(f"Input:  {verdict.query}")
-        print(f"Status: {verdict.status.value} | Rule: {verdict.applied_rule} | Confidence: {verdict.confidence_score}")
-        print(f"Output: {verdict.verified_answer}")
-        if verdict.uncertainty_flags:
-            print(f"Flags:  {verdict.uncertainty_flags}")
-        print("-" * 75)

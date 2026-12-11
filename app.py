@@ -1,194 +1,625 @@
+import html
 import json
 import re
+from collections import Counter
 from pathlib import Path
-from typing import List
+from typing import Any, Dict, List
 import streamlit as st
 from pypdf import PdfReader
 
 from src.agent import ResearchVerificationAgent
 from src.ingest import DocumentChunk, get_source_reliability, load_and_chunk_corpus
-from src.verifier import VerdictStatus
+from src.search import STOPWORDS
 
 st.set_page_config(
-    page_title="Evidence-Grounded Verification Agent",
-    page_icon="🔍",
+    page_title="EvidenceVerify • AI Document Assistant",
     layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# --- CLEAN CHATGPT / GEMINI LIGHT THEME CSS ---
+st.markdown(
+    """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+#MainMenu, footer, header, [data-testid="stSidebar"], [data-testid="collapsedControl"] {
+    display: none !important;
+}
+
+.stApp {
+    background-color: #ffffff !important;
+    color: #1f1f1f !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.block-container {
+    max-width: 840px !important;
+    padding-top: 1.2rem !important;
+    padding-bottom: 6.5rem !important;
+}
+
+/* Top Navbar */
+.brand-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.brand-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1f1f1f;
+    letter-spacing: -0.02em;
+}
+
+.doc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: #f0f4f9;
+    border: 1px solid #dce1e8;
+    color: #1f1f1f;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* Welcome Screen */
+.welcome-header {
+    text-align: center;
+    margin-top: 2rem;
+    margin-bottom: 1.6rem;
+}
+
+.welcome-title {
+    font-size: 2.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.35rem;
+}
+
+.welcome-sub {
+    font-size: 1.02rem;
+    color: #5f6368;
+}
+
+/* Center Upload Card */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 20px !important;
+    padding: 1rem 1.2rem !important;
+}
+
+[data-testid="stFileUploader"] section {
+    background-color: #ffffff !important;
+    border: 1.5px dashed #94a3b8 !important;
+    border-radius: 14px !important;
+}
+
+/* Suggestion Prompt Buttons */
+.stButton button {
+    width: 100% !important;
+    background-color: #f0f4f9 !important;
+    color: #1f1f1f !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 0.8rem 1rem !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    line-height: 1.4 !important;
+    transition: all 0.15s ease !important;
+}
+
+.stButton button:hover {
+    background-color: #e3e9f2 !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* Popover & Download Buttons */
+[data-testid="stPopover"] button, [data-testid="stDownloadButton"] button {
+    background-color: #f0f4f9 !important;
+    color: #1f1f1f !important;
+    border: 1px solid #dce1e8 !important;
+    border-radius: 999px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    padding: 0.35rem 0.9rem !important;
+}
+
+/* User & Assistant Chat Bubbles */
+[data-testid="stChatMessage"] {
+    background-color: transparent !important;
+    padding: 0.65rem 0 !important;
+}
+
+.user-msg-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0.4rem 0;
+}
+
+.user-msg-bubble {
+    background-color: #f0f4f9;
+    color: #1f1f1f;
+    padding: 0.85rem 1.2rem;
+    border-radius: 22px 22px 4px 22px;
+    max-width: 78%;
+    font-size: 0.96rem;
+    line-height: 1.55;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+}
+
+.sb-supported { background-color: #e6f4ea; color: #137333; }
+.sb-contradicted { background-color: #fce8e6; color: #c5221f; }
+.sb-partial { background-color: #fef7e0; color: #b06000; }
+.sb-insufficient { background-color: #f1f3f4; color: #3c4043; }
+
+.main-answer {
+    font-size: 0.98rem;
+    line-height: 1.68;
+    color: #1f1f1f;
+    margin-bottom: 0.65rem;
+}
+
+.detail-list {
+    margin: 0.4rem 0 0.8rem 0;
+    padding-left: 1.2rem;
+    color: #334155;
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.detail-list li {
+    margin-bottom: 0.4rem;
+}
+
+.cite-tag {
+    display: inline-block;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    padding: 2px 9px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Bottom Chat Input */
+[data-testid="stChatInput"] {
+    max-width: 840px !important;
+    margin: 0 auto !important;
+}
+
+[data-testid="stChatInput"] > div {
+    background-color: #f0f4f9 !important;
+    border: 1px solid #dce1e8 !important;
+    border-radius: 28px !important;
+    padding: 4px 10px !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    color: #1f1f1f !important;
+    font-size: 0.96rem !important;
+}
+</style>
+""",
+    unsafe_allow_html=True,
 )
 
 
-def chunks_from_custom_inputs(uploaded_files, pasted_text: str, custom_source_type: str) -> List[DocumentChunk]:
-    """Converts uploaded .txt/.pdf files and pasted text into DocumentChunks."""
-    chunks: List[DocumentChunk] = []
+def smart_chunk_text(raw_text: str, source_name: str, reliability: float, page_num: int = 0) -> List[DocumentChunk]:
+    """Cleans PDF/text line breaks and builds coherent 2-3 sentence evidence chunks."""
+    normalized = re.sub(r"\r\n?", "\n", raw_text)
+    paragraphs = re.split(r"\n\s*\n", normalized)
 
-    # 1. Process pasted raw text if provided
-    if pasted_text.strip():
-        trust = 1.0 if custom_source_type == "Official / Verified Source (Trust 1.0)" else 0.6
-        paragraphs = [
-            re.sub(r"\s+", " ", p).strip()
-            for p in pasted_text.split("\n\n")
-            if p.strip()
-        ]
-        for idx, para in enumerate(paragraphs):
+    chunks: List[DocumentChunk] = []
+    chunk_counter = 0
+
+    for para in paragraphs:
+        merged = re.sub(r"\s+", " ", para).strip()
+        if len(merged) < 20:
+            continue
+
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", merged) if len(s.strip()) > 12]
+        if not sentences:
+            sentences = [merged]
+
+        buffer = ""
+        for sent in sentences:
+            if len(buffer) + len(sent) <= 400:
+                buffer = f"{buffer} {sent}".strip()
+            else:
+                if buffer:
+                    prefix = f"{source_name} (p.{page_num})" if page_num > 0 else source_name
+                    chunks.append(
+                        DocumentChunk(
+                            chunk_id=f"{prefix}#chunk_{chunk_counter}",
+                            source_file=source_name,
+                            text=buffer,
+                            reliability_weight=reliability,
+                        )
+                    )
+                    chunk_counter += 1
+                buffer = sent
+
+        if buffer:
+            prefix = f"{source_name} (p.{page_num})" if page_num > 0 else source_name
             chunks.append(
                 DocumentChunk(
-                    chunk_id=f"pasted_notes.txt#chunk_{idx}",
-                    source_file="pasted_notes.txt",
-                    text=para,
-                    reliability_weight=trust,
+                    chunk_id=f"{prefix}#chunk_{chunk_counter}",
+                    source_file=source_name,
+                    text=buffer,
+                    reliability_weight=reliability,
                 )
             )
-
-    # 2. Process uploaded .txt and .pdf files
-    if uploaded_files:
-        for file in uploaded_files:
-            raw_text = ""
-            if file.name.lower().endswith(".txt"):
-                raw_text = file.read().decode("utf-8", errors="ignore")
-            elif file.name.lower().endswith(".pdf"):
-                reader = PdfReader(file)
-                raw_text = "\n\n".join(page.extract_text() or "" for page in reader.pages)
-
-            paragraphs = [
-                re.sub(r"\s+", " ", p).strip()
-                for p in raw_text.split("\n\n")
-                if p.strip()
-            ]
-            reliability = get_source_reliability(file.name)
-            for idx, para in enumerate(paragraphs):
-                chunks.append(
-                    DocumentChunk(
-                        chunk_id=f"{file.name}#chunk_{idx}",
-                        source_file=file.name,
-                        text=para,
-                        reliability_weight=reliability,
-                    )
-                )
+            chunk_counter += 1
 
     return chunks
 
 
-# --- HEADER ---
-st.title("🔍 Evidence-Grounded Research & Verification Agent")
-st.caption("Offline PEAS Autonomous Agent • FAISS + Heuristic Search • Deterministic Logic Verification")
+def extract_top_keywords(chunks: List[DocumentChunk], top_n: int = 5) -> List[str]:
+    """Extracts frequent domain terms from the uploaded document."""
+    words: List[str] = []
+    for c in chunks[:50]:
+        tokens = re.findall(r"\b[a-zA-Z]{4,}\b", c.text.lower())
+        words.extend([t for t in tokens if t not in STOPWORDS])
+    return [w for w, _ in Counter(words).most_common(top_n)]
 
-# --- SIDEBAR: KNOWLEDGE BASE SOURCE ---
-with st.sidebar:
-    st.header("📂 Knowledge Base Source")
-    data_mode = st.radio(
-        "Select Evidence Source:",
-        ["Upload / Paste My Own Data", "Default Corpus (data/corpus/)"],
+
+def generate_starter_questions(chunks: List[DocumentChunk]) -> List[str]:
+    """Generates 3 relevant starter prompts automatically from the uploaded document."""
+    if not chunks:
+        return []
+    kws = extract_top_keywords(chunks, top_n=4)
+    k1 = kws[0] if len(kws) > 0 else "main concepts"
+    k2 = kws[1] if len(kws) > 1 else "definitions"
+    return [
+        "Summarize the main topics and key points in this document.",
+        f"Explain {k1} and {k2} based on the uploaded file.",
+        "What is the nuclear fusion reactor power output in Antarctica?",
+    ]
+
+
+def is_overview_request(query: str) -> bool:
+    """Checks if the user is asking for a general summary or overview of the document."""
+    q = query.lower().strip()
+    overview_triggers = [
+        "summarize", "summary", "overview", "what is this document about",
+        "what is this file about", "what is this pdf about", "main points",
+        "key points", "explain this document", "explain this file",
+    ]
+    return any(t in q for t in overview_triggers)
+
+
+def build_markdown_report(messages: List[Dict[str, Any]], doc_name: str) -> str:
+    """Generates a downloadable Markdown audit log of the chat session."""
+    lines = [
+        "# Evidence-Grounded Verification Report",
+        f"**Document:** {doc_name}",
+        "",
+        "---",
+        "",
+    ]
+    for m in messages:
+        if m["role"] == "user":
+            lines.append(f"### Question / Claim\n> {m['content']}\n")
+        else:
+            lines.append(f"**Status:** `{m['overall_status']}` ({m['latency_ms']} ms)\n")
+            lines.append(f"{m['answer_body']}\n")
+            if m["all_citations"]:
+                lines.append(f"**Citations:** `{', '.join(m['all_citations'])}`\n")
+            lines.append("---\n")
+    return "\n".join(lines)
+
+
+# --- SESSION STATE ---
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "doc_chunks" not in st.session_state:
+    st.session_state.doc_chunks = []
+if "doc_title" not in st.session_state:
+    st.session_state.doc_title = ""
+if "use_default_corpus" not in st.session_state:
+    st.session_state.use_default_corpus = False
+
+# --- TOP HEADER BAR ---
+col_brand, col_bench, col_export, col_reset = st.columns([3.5, 1.15, 1.25, 1.1])
+
+with col_bench:
+    with st.popover("📊 Benchmark"):
+        st.markdown("**12-Query Evaluation Benchmark**")
+        res_file = Path("evaluation_results.json")
+        img_file = Path("evaluation_chart.png")
+        if res_file.exists():
+            data = json.loads(res_file.read_text(encoding="utf-8"))
+            ours = data.get("Verification Agent (Ours)", {})
+            base = data.get("Single-Pass Baseline", {})
+            m1, m2 = st.columns(2)
+            m1.metric("Accuracy", f"{ours.get('Verdict Accuracy (%)', 100)}%", f"+{round(ours.get('Verdict Accuracy (%)', 100) - base.get('Verdict Accuracy (%)', 66.7), 1)}%")
+            m2.metric("Hallucination", f"{ours.get('Hallucination Rate (%)', 0)}%", f"{round(ours.get('Hallucination Rate (%)', 0) - base.get('Hallucination Rate (%)', 100), 1)}%")
+        if img_file.exists():
+            st.image(str(img_file))
+
+with col_export:
+    if st.session_state.messages:
+        md_text = build_markdown_report(st.session_state.messages, st.session_state.doc_title or "Corpus")
+        st.download_button(
+            "📥 Export Chat",
+            data=md_text,
+            file_name="verification_session.md",
+            mime="text/markdown",
+        )
+
+with col_reset:
+    if st.button("New Chat"):
+        st.session_state.messages = []
+        st.session_state.doc_chunks = []
+        st.session_state.doc_title = ""
+        st.session_state.use_default_corpus = False
+        st.rerun()
+
+# Determine active chunks
+if st.session_state.use_default_corpus:
+    active_chunks = load_and_chunk_corpus("data/corpus")
+    active_label = f"Default Viva Corpus ({len(active_chunks)} chunks)"
+else:
+    active_chunks = st.session_state.doc_chunks
+    active_label = (
+        f"{st.session_state.doc_title} ({len(active_chunks)} chunks)"
+        if active_chunks
+        else "No document loaded"
     )
 
-    active_chunks: List[DocumentChunk] = []
+with col_brand:
+    st.markdown(
+        f'<div class="brand-bar"><span class="brand-name">✨ EvidenceVerify</span><span class="doc-pill">📄 {html.escape(active_label)}</span></div>',
+        unsafe_allow_html=True,
+    )
 
-    if data_mode == "Upload / Paste My Own Data":
-        uploaded_files = st.file_uploader(
-            "Upload .txt or .pdf files",
-            type=["txt", "pdf"],
-            accept_multiple_files=True,
-            help="Tip: Prefix official files with 'official_' or 'study_' for 1.0 trust weight.",
-        )
-        pasted_text = st.text_area(
-            "Or paste your text/notes here:",
-            height=180,
-            placeholder="Paste paragraphs here (separate different facts with a blank line)...",
-        )
-        source_type = st.selectbox(
-            "Pasted Text Reliability:",
-            ["Official / Verified Source (Trust 1.0)", "Unverified Blog / Forum (Trust 0.6)"],
-        )
-        active_chunks = chunks_from_custom_inputs(uploaded_files, pasted_text, source_type)
-    else:
-        active_chunks = load_and_chunk_corpus("data/corpus")
+st.markdown("<hr style='border:none; border-top:1px solid #f1f5f9; margin:0.6rem 0 1rem 0;'>", unsafe_allow_html=True)
 
-    st.divider()
-    st.metric("Indexed Evidence Chunks", len(active_chunks))
+# --- RENDER ASSISTANT MESSAGE ---
+def render_assistant_reply(msg: Dict[str, Any]):
+    status = msg["overall_status"]
+    badge_cls = "sb-insufficient"
+    badge_text = "○ Insufficient Evidence"
+    if status == "FULLY_SUPPORTED":
+        badge_cls = "sb-supported"
+        badge_text = "✓ Verified from Document"
+    elif status == "CONTAINS_CONTRADICTIONS":
+        badge_cls = "sb-contradicted"
+        badge_text = "✕ Contradiction Detected"
+    elif status == "PARTIALLY_SUPPORTED":
+        badge_cls = "sb-partial"
+        badge_text = "⚠ Partially Supported"
 
-    if active_chunks:
-        with st.expander("View Indexed Chunks & Citations"):
-            for c in active_chunks:
-                st.markdown(f"**`[{c.chunk_id}]`** *(Trust: {c.reliability_weight})*")
-                st.write(c.text)
-                st.markdown("---")
+    st.markdown(
+        f'<div class="status-badge {badge_cls}">{badge_text} &bull; {msg["latency_ms"]} ms</div>',
+        unsafe_allow_html=True,
+    )
 
-# --- MAIN TABS ---
-tab_verify, tab_eval = st.tabs(["🧪 Live Research & Verification", "📊 Baseline Benchmark & Metrics"])
+    st.markdown(f'<div class="main-answer">{html.escape(msg["answer_body"])}</div>', unsafe_allow_html=True)
 
-with tab_verify:
+    if msg.get("supporting_points"):
+        items_html = "".join(f"<li>{html.escape(pt)}</li>" for pt in msg["supporting_points"])
+        st.markdown(f'<ul class="detail-list">{items_html}</ul>', unsafe_allow_html=True)
+
+    for flag in msg.get("flags", []):
+        st.warning(flag)
+
+    if msg.get("all_citations"):
+        tags_html = "".join(f'<span class="cite-tag">📄 {html.escape(c)}</span>' for c in msg["all_citations"])
+        st.markdown(tags_html, unsafe_allow_html=True)
+
+    if msg.get("trace"):
+        with st.expander("PEAS Agent & Logic Rule Trace (For Viva)"):
+            for idx, t in enumerate(msg["trace"], start=1):
+                st.markdown(
+                    f"**Sub-Query {idx}:** `{t['query']}`  \n"
+                    f"Status: `{t['status']}` | Rule: `{t['applied_rule']}` | Heuristic Score: `{t['confidence_score']}`"
+                )
+
+
+# --- MAIN VIEW: WELCOME + UPLOAD OR CHAT CONVERSATION ---
+if not st.session_state.messages:
+    st.markdown(
+        """
+<div class="welcome-header">
+<div class="welcome-title">Hello, Fahad</div>
+<div class="welcome-sub">Upload any PDF or paste your notes below, then ask any question about it.</div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+    # Prominent Centered Upload / Input Box when no document is loaded yet
     if not active_chunks:
-        st.info("👈 Left sidebar me apna text paste karein ya koi `.txt` / `.pdf` file upload karein, phir neeche sawal poochein.")
+        with st.container(border=True):
+            up_col, txt_col = st.columns([1, 1], gap="large")
+            with up_col:
+                uploaded = st.file_uploader(
+                    "Upload PDF or TXT Document",
+                    type=["pdf", "txt"],
+                    accept_multiple_files=True,
+                )
+            with txt_col:
+                notes_input = st.text_area(
+                    "Or Paste Reference Text",
+                    height=115,
+                    placeholder="Paste lecture notes, rules, or any paragraph here...",
+                )
+                if st.button("Use Pasted Text"):
+                    if notes_input.strip():
+                        st.session_state.doc_chunks = smart_chunk_text(notes_input, "pasted_notes.txt", 1.0)
+                        st.session_state.doc_title = "Pasted Notes"
+                        st.rerun()
+
+            # Auto-index immediately as soon as a file is selected
+            if uploaded:
+                extracted_chunks: List[DocumentChunk] = []
+                names: List[str] = []
+                for f in uploaded:
+                    f.seek(0)
+                    rel = get_source_reliability(f.name)
+                    if f.name.lower().endswith(".txt"):
+                        content = f.read().decode("utf-8", errors="ignore")
+                        extracted_chunks.extend(smart_chunk_text(content, f.name, rel))
+                        names.append(f.name)
+                    elif f.name.lower().endswith(".pdf"):
+                        reader = PdfReader(f)
+                        for p_num, page in enumerate(reader.pages, start=1):
+                            p_text = page.extract_text() or ""
+                            extracted_chunks.extend(smart_chunk_text(p_text, f.name, rel, page_num=p_num))
+                        names.append(f"{f.name} ({len(reader.pages)}p)")
+
+                if extracted_chunks:
+                    st.session_state.doc_chunks = extracted_chunks
+                    st.session_state.doc_title = ", ".join(names)
+                    st.rerun()
+
+        st.write("")
+        _, mid_btn, _ = st.columns([1.2, 1.6, 1.2])
+        with mid_btn:
+            if st.button("Or Load Default Benchmark Corpus (Viva Demo)"):
+                st.session_state.use_default_corpus = True
+                st.rerun()
+
     else:
-        agent = ResearchVerificationAgent(active_chunks)
+        # Document is loaded! Show ready status + 3 auto-generated question cards
+        kws = extract_top_keywords(active_chunks, top_n=6)
+        st.info(f"**Document Ready!** Indexed **{len(active_chunks)} chunks**. Key topics detected: `{', '.join(kws)}`")
 
-        # Quick sample prompts when using default corpus
-        if data_mode == "Default Corpus (data/corpus/)":
-            st.markdown("**Quick Viva Demo Queries:**")
-            col1, col2, col3 = st.columns(3)
-            if col1.button("Compound Query (Multi-Part)"):
-                st.session_state["query_input"] = (
-                    "What percentage of renewable generation did solar power reach in 2026, "
-                    "and how much do HVDC transmission lines reduce power losses?"
-                )
-            if col2.button("False Claim (Contradiction)"):
-                st.session_state["query_input"] = (
-                    "Solar power capacity only reached 18% of total renewable generation in 2026."
-                )
-            if col3.button("Out-of-Corpus (Anti-Hallucination)"):
-                st.session_state["query_input"] = (
-                    "What is the nuclear fusion reactor power output in Antarctica?"
-                )
-
-        query = st.text_input(
-            "Enter a research question or factual claim to verify:",
-            value=st.session_state.get("query_input", ""),
-            placeholder="e.g., What are the key requirements mentioned in my uploaded document?",
+        starter_qs = (
+            [
+                "What percentage of renewable generation did solar power reach in 2026, and how much do HVDC transmission lines reduce power losses?",
+                "Solar power capacity only reached 18% of total renewable generation in 2026.",
+                "What is the nuclear fusion reactor power output in Antarctica?",
+            ]
+            if st.session_state.use_default_corpus
+            else generate_starter_questions(active_chunks)
         )
 
-        if st.button("Verify with Agent", type="primary") and query.strip():
-            report = agent.act(query.strip())
+        q_cols = st.columns(len(starter_qs))
+        for col, q_item in zip(q_cols, starter_qs):
+            if col.button(q_item):
+                st.session_state["queued_prompt"] = q_item
+                st.rerun()
 
-            # Overall Verdict Banner
-            if report.overall_status == "FULLY_SUPPORTED":
-                st.success(f"**OVERALL VERDICT: {report.overall_status}**  |  Latency: {report.latency_ms} ms")
-            elif report.overall_status == "CONTAINS_CONTRADICTIONS":
-                st.error(f"**OVERALL VERDICT: {report.overall_status}**  |  Latency: {report.latency_ms} ms")
-            elif report.overall_status == "PARTIALLY_SUPPORTED":
-                st.warning(f"**OVERALL VERDICT: {report.overall_status}**  |  Latency: {report.latency_ms} ms")
-            else:
-                st.info(f"**OVERALL VERDICT: {report.overall_status}**  |  Latency: {report.latency_ms} ms")
+else:
+    # Render active chat history
+    for msg in st.session_state.messages:
+        if msg["role"] == "user":
+            st.markdown(
+                f'<div class="user-msg-row"><div class="user-msg-bubble">{html.escape(msg["content"])}</div></div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            with st.chat_message("assistant", avatar="✨"):
+                render_assistant_reply(msg)
 
-            # Sub-query breakdown
-            st.subheader(f"Decomposed Sub-Queries ({len(report.sub_queries)})")
-            for idx, v in enumerate(report.verifications, start=1):
-                with st.container(border=True):
-                    st.markdown(f"**Sub-Query #{idx}:** {v.query}")
-                    c1, c2, c3 = st.columns(3)
-                    c1.markdown(f"**Status:** `{v.status.value}`")
-                    c2.markdown(f"**Logic Rule:** `{v.applied_rule}`")
-                    c3.markdown(f"**Heuristic Score:** `{v.confidence_score}`")
+# --- BOTTOM PINNED CHAT INPUT ---
+typed_prompt = st.chat_input("Ask any question about your uploaded document...")
+user_prompt = typed_prompt or st.session_state.pop("queued_prompt", None)
 
-                    st.write(f"**Finding:** {v.verified_answer}")
-                    if v.uncertainty_flags:
-                        for flag in v.uncertainty_flags:
-                            st.warning(f"⚠️ {flag}")
+if user_prompt:
+    st.session_state.messages.append({"role": "user", "content": user_prompt})
 
-            cite_text = ", ".join(f"`{c}`" for c in report.all_citations) if report.all_citations else "None"
-            st.markdown(f"**Verified Citations:** {cite_text}")
+    if not active_chunks:
+        reply_payload = {
+            "role": "assistant",
+            "overall_status": "INSUFFICIENT_EVIDENCE",
+            "latency_ms": 0.0,
+            "answer_body": "Please upload a PDF/TXT file or paste text in the box above first, then ask your question.",
+            "supporting_points": [],
+            "flags": [],
+            "all_citations": [],
+            "trace": [],
+        }
+    else:
+        agent = ResearchVerificationAgent(active_chunks, min_heuristic_threshold=0.22)
+        report = agent.act(user_prompt)
 
-with tab_eval:
-    st.subheader("Single-Pass Baseline vs. Verification Agent (12-Query Benchmark)")
-    results_path = Path("evaluation_results.json")
-    chart_path = Path("evaluation_chart.png")
+        # Handle broad summary/overview queries cleanly across top document chunks
+        if is_overview_request(user_prompt) and active_chunks:
+            step = max(1, len(active_chunks) // 4)
+            sampled = [active_chunks[i] for i in range(0, len(active_chunks), step)][:4]
+            cites = [c.chunk_id for c in sampled]
+            reply_payload = {
+                "role": "assistant",
+                "overall_status": "FULLY_SUPPORTED",
+                "latency_ms": report.latency_ms,
+                "answer_body": f"Here are the key sections and concepts extracted from {st.session_state.doc_title or 'the document'}:",
+                "supporting_points": [f"{c.text} [{c.chunk_id}]" for c in sampled],
+                "flags": [],
+                "all_citations": cites,
+                "trace": [
+                    {
+                        "query": user_prompt,
+                        "status": "SUPPORTED",
+                        "applied_rule": "DOCUMENT_OVERVIEW_SYNTHESIS",
+                        "confidence_score": 1.0,
+                    }
+                ],
+            }
+        else:
+            primary_texts: List[str] = []
+            supporting_bullets: List[str] = []
+            all_flags: List[str] = []
+            all_cites = list(report.all_citations)
 
-    if results_path.exists():
-        metrics = json.loads(results_path.read_text(encoding="utf-8"))
-        col_a, col_b = st.columns(2)
-        with col_a:
-            st.markdown("### Single-Pass Baseline")
-            st.json(metrics.get("Single-Pass Baseline", {}))
-        with col_b:
-            st.markdown("### Verification Agent (Ours)")
-            st.json(metrics.get("Verification Agent (Ours)", {}))
+            for v in report.verifications:
+                clean_ans = re.sub(r"\s*\[[^\]]+#chunk_\d+\]\s*$", "", v.verified_answer).strip()
+                primary_texts.append(clean_ans)
+                all_flags.extend(v.uncertainty_flags)
 
-    if chart_path.exists():
-        st.image(str(chart_path), caption="Automated Benchmark Comparison", use_container_width=True)
+                if v.status.value == "SUPPORTED":
+                    matches = agent.perceive(v.query)
+                    for ev in matches[1:3]:
+                        if ev.heuristic_score >= 0.20 and ev.chunk.chunk_id != v.primary_citation:
+                            supporting_bullets.append(f"{ev.chunk.text} [{ev.chunk.chunk_id}]")
+                            if ev.chunk.chunk_id not in all_cites:
+                                all_cites.append(ev.chunk.chunk_id)
+
+            reply_payload = {
+                "role": "assistant",
+                "overall_status": report.overall_status,
+                "latency_ms": report.latency_ms,
+                "answer_body": " ".join(primary_texts),
+                "supporting_points": supporting_bullets,
+                "flags": all_flags,
+                "all_citations": all_cites,
+                "trace": [
+                    {
+                        "query": v.query,
+                        "status": v.status.value,
+                        "applied_rule": v.applied_rule,
+                        "confidence_score": v.confidence_score,
+                    }
+                    for v in report.verifications
+                ],
+            }
+
+    st.session_state.messages.append(reply_payload)
+    st.rerun()

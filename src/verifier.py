@@ -70,8 +70,8 @@ class LogicClaimVerifier:
 
     def __init__(
         self,
-        min_heuristic_threshold: float = 0.40,
-        min_keyword_overlap: float = 0.25,
+        min_heuristic_threshold: float = 0.28,
+        min_keyword_overlap: float = 0.18,
     ):
         self.min_heuristic_threshold = min_heuristic_threshold
         self.min_keyword_overlap = min_keyword_overlap

@@ -41,7 +41,7 @@ class ResearchVerificationAgent:
     def __init__(
         self,
         chunks: List[DocumentChunk],
-        min_heuristic_threshold: float = 0.40,
+        min_heuristic_threshold: float = 0.28,
         top_k: int = 3,
     ):
         self.peas = PEASDefinition(

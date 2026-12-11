@@ -16,9 +16,11 @@ from src.ingest import DocumentChunk, load_and_chunk_corpus
 STOPWORDS: Set[str] = {
     "the", "is", "in", "at", "of", "on", "and", "a", "to", "for", "with",
     "by", "as", "are", "was", "were", "that", "this", "it", "from", "or",
-    "an", "be", "what", "how", "much", "many", "does", "do", "did"
+    "an", "be", "what", "how", "much", "many", "does", "do", "did", "why",
+    "when", "where", "who", "which", "can", "could", "would", "should",
+    "tell", "me", "about", "explain", "describe", "give", "please", "details",
+    "information", "their", "there", "its", "into", "also", "have", "has", "had"
 }
-
 
 class ScoredEvidence(BaseModel):
     """Represents a retrieved chunk along with its heuristic score breakdown."""

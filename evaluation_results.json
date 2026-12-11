@@ -1,0 +1,14 @@
+{
+  "Single-Pass Baseline": {
+    "Verdict Accuracy (%)": 66.7,
+    "Hallucination Rate (%)": 100.0,
+    "Evidence Coverage (%)": 75.0,
+    "Avg Latency (ms)": 3.74
+  },
+  "Verification Agent (Ours)": {
+    "Verdict Accuracy (%)": 91.7,
+    "Hallucination Rate (%)": 25.0,
+    "Evidence Coverage (%)": 91.7,
+    "Avg Latency (ms)": 2.8
+  }
+}

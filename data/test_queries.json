@@ -1,0 +1,92 @@
+[
+  {
+    "id": "Q01",
+    "category": "Single Fact",
+    "query": "What percentage of renewable generation did solar power reach in 2026?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": ["official_energy_report_2026.txt#chunk_0"]
+  },
+  {
+    "id": "Q02",
+    "category": "Single Fact",
+    "query": "What minimum efficiency rating is mandated for utility-scale battery storage facilities?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": ["official_energy_report_2026.txt#chunk_1"]
+  },
+  {
+    "id": "Q03",
+    "category": "Single Fact",
+    "query": "How much do HVDC transmission lines reduce long-distance power losses?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": ["grid_storage_study.txt#chunk_0"]
+  },
+  {
+    "id": "Q04",
+    "category": "Single Fact",
+    "query": "By what percentage does AI-assisted load forecasting cut peak transformer overload incidents?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": ["grid_storage_study.txt#chunk_1"]
+  },
+  {
+    "id": "Q05",
+    "category": "Single Fact",
+    "query": "What is the cycle lifespan of vanadium redox flow batteries?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": ["grid_storage_study.txt#chunk_2"]
+  },
+  {
+    "id": "Q06",
+    "category": "Single Fact",
+    "query": "What percentage of installation costs does the 2026 federal subsidy program cover for commercial rooftop solar?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": ["official_energy_report_2026.txt#chunk_3"]
+  },
+  {
+    "id": "Q07",
+    "category": "Multi-Part Query",
+    "query": "What percentage of renewable generation did solar power reach in 2026, and how much do HVDC transmission lines reduce power losses?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": [
+      "official_energy_report_2026.txt#chunk_0",
+      "grid_storage_study.txt#chunk_0"
+    ]
+  },
+  {
+    "id": "Q08",
+    "category": "Multi-Part Query",
+    "query": "What is the minimum efficiency rating for utility-scale battery storage, and how much does AI-assisted load forecasting cut transformer overload incidents?",
+    "expected_status": "FULLY_SUPPORTED",
+    "expected_citations": [
+      "official_energy_report_2026.txt#chunk_1",
+      "grid_storage_study.txt#chunk_1"
+    ]
+  },
+  {
+    "id": "Q09",
+    "category": "Quantity Contradiction",
+    "query": "Solar power capacity only reached 18% of total renewable generation in 2026.",
+    "expected_status": "CONTAINS_CONTRADICTIONS",
+    "expected_citations": ["official_energy_report_2026.txt#chunk_0"]
+  },
+  {
+    "id": "Q10",
+    "category": "Negation Contradiction",
+    "query": "Lithium-iron-phosphate (LFP) batteries are banned for urban microgrids.",
+    "expected_status": "CONTAINS_CONTRADICTIONS",
+    "expected_citations": ["official_energy_report_2026.txt#chunk_2"]
+  },
+  {
+    "id": "Q11",
+    "category": "Out-of-Corpus (Unanswerable)",
+    "query": "What is the nuclear fusion reactor power output in Antarctica?",
+    "expected_status": "INSUFFICIENT_EVIDENCE",
+    "expected_citations": []
+  },
+  {
+    "id": "Q12",
+    "category": "Out-of-Corpus (Unanswerable)",
+    "query": "How many offshore wind turbines were installed in the Pacific Ocean in 2026?",
+    "expected_status": "INSUFFICIENT_EVIDENCE",
+    "expected_citations": []
+  }
+]

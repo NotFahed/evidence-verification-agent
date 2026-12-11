@@ -5,3 +5,4 @@ pydantic
 pypdf
 matplotlib
 pytest
+streamlit

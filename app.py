@@ -281,10 +281,20 @@ def smart_chunk_text(raw_text: str, source_name: str, reliability: float, page_n
 
 def extract_top_keywords(chunks: List[DocumentChunk], top_n: int = 5) -> List[str]:
     """Extracts frequent domain terms from the uploaded document."""
+    extra_ignore = {
+        "like", "also", "used", "using", "make", "made", "give", "name",
+        "example", "examples", "question", "questions", "answer", "answers",
+        "week", "long", "short", "things", "people", "could", "might", "would",
+        "face", "both", "ways", "places", "someone", "something", "good", "bad",
+        "must", "need", "needs", "part", "many", "most", "more", "some", "into",
+        "from", "that", "this", "they", "them", "their", "with", "when", "what",
+        "which", "where", "your", "does", "done", "doing", "mean", "means",
+        "common", "handle", "three", "four", "five", "page", "slide", "notes",
+    }
     words: List[str] = []
     for c in chunks[:50]:
         tokens = re.findall(r"\b[a-zA-Z]{4,}\b", c.text.lower())
-        words.extend([t for t in tokens if t not in STOPWORDS])
+        words.extend([t for t in tokens if t not in STOPWORDS and t not in extra_ignore])
     return [w for w, _ in Counter(words).most_common(top_n)]
 
 
@@ -399,6 +409,7 @@ with col_brand:
     )
 
 st.markdown("<hr style='border:none; border-top:1px solid #f1f5f9; margin:0.6rem 0 1rem 0;'>", unsafe_allow_html=True)
+
 
 # --- RENDER ASSISTANT MESSAGE ---
 def render_assistant_reply(msg: Dict[str, Any]):
@@ -588,19 +599,31 @@ if user_prompt:
             supporting_bullets: List[str] = []
             all_flags: List[str] = []
             all_cites = list(report.all_citations)
+            seen_bullets = set()
 
             for v in report.verifications:
                 clean_ans = re.sub(r"\s*\[[^\]]+#chunk_\d+\]\s*$", "", v.verified_answer).strip()
-                primary_texts.append(clean_ans)
-                all_flags.extend(v.uncertainty_flags)
+                if clean_ans and clean_ans not in primary_texts:
+                    primary_texts.append(clean_ans)
+                for f_item in v.uncertainty_flags:
+                    if f_item not in all_flags:
+                        all_flags.append(f_item)
 
                 if v.status.value == "SUPPORTED":
                     matches = agent.perceive(v.query)
-                    for ev in matches[1:3]:
-                        if ev.heuristic_score >= 0.20 and ev.chunk.chunk_id != v.primary_citation:
+                    added_for_sq = 0
+                    for ev in matches:
+                        if (
+                            ev.heuristic_score >= 0.35
+                            and ev.chunk.chunk_id not in all_cites
+                            and ev.chunk.chunk_id not in seen_bullets
+                        ):
                             supporting_bullets.append(f"{ev.chunk.text} [{ev.chunk.chunk_id}]")
-                            if ev.chunk.chunk_id not in all_cites:
-                                all_cites.append(ev.chunk.chunk_id)
+                            seen_bullets.add(ev.chunk.chunk_id)
+                            all_cites.append(ev.chunk.chunk_id)
+                            added_for_sq += 1
+                            if added_for_sq >= 2:
+                                break
 
             reply_payload = {
                 "role": "assistant",

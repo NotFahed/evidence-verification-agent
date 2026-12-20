@@ -141,18 +141,25 @@ class LogicClaimVerifier:
         top_keywords = extract_keywords(top.chunk.text)
 
         for other in evidence_list:
-            if other.chunk.chunk_id == top.chunk.chunk_id:
+            if (
+                other.chunk.chunk_id == top.chunk.chunk_id
+                or other.chunk.source_file == top.chunk.source_file
+            ):
                 continue
             sec_keywords = extract_keywords(other.chunk.text)
             shared_topic = len(top_keywords.intersection(sec_keywords)) >= 3
             sec_quantities = extract_quantities(other.chunk.text)
 
             if shared_topic and top_quantities and sec_quantities and top_quantities != sec_quantities:
+                resolution = (
+                    f"resolved via higher source trust ({top.chunk.reliability_weight} > {other.chunk.reliability_weight})."
+                    if top.chunk.reliability_weight > other.chunk.reliability_weight
+                    else f"flagged across equal-trust sources ({top.chunk.reliability_weight} = {other.chunk.reliability_weight})."
+                )
                 flags.append(
                     f"Source conflict detected with [{other.chunk.chunk_id}] "
-                    f"(values {sec_quantities} vs {top_quantities}); resolved via higher source trust ({top.chunk.reliability_weight} > {other.chunk.reliability_weight})."
+                    f"(values {sec_quantities} vs {top_quantities}); {resolution}"
                 )
-
         # If the user entered a declarative claim (not a question), verify its truth value
         if not is_question(query):
             claim_quantities = extract_quantities(query)

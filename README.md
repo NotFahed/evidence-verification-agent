@@ -1,4 +1,5 @@
 # Evidence-Grounded Research & Verification Agent 
+[![CI](https://github.com/NotFahed/evidence-verification-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/NotFahed/evidence-verification-agent/actions/workflows/ci.yml)
 
 An offline-first AI verification system developed for the **Complex Computing Problem (CCP)** in *Introduction to Artificial Intelligence* 
 ## Problem Overview

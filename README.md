@@ -1,7 +1,7 @@
 # Evidence-Grounded Research & Verification Agent 
 [![CI](https://github.com/NotFahed/evidence-verification-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/NotFahed/evidence-verification-agent/actions/workflows/ci.yml)
 
-An offline-first AI verification system developed for the **Complex Computing Problem (CCP)** in *Introduction to Artificial Intelligence* 
+An offline-capable & API-free first AI verification system developed for the **Complex Computing Problem (CCP)** in *Introduction to Artificial Intelligence* 
 ## Problem Overview
 Standard retrieval pipelines frequently hallucinate answers on unanswerable queries, fail to decompose multi-part research questions, and treat unverified blogs equally with official reports. This agent solves all three issues using **PEAS Agent Architecture**, **Multi-Factor Heuristic Search**, and **Deterministic Logic Verification Rules**.
 
@@ -16,7 +16,10 @@ Standard retrieval pipelines frequently hallucinate answers on unanswerable quer
      `h(q, c) = 0.50 * Semantic_Similarity + 0.30 * Keyword_Overlap + 0.20 * Source_Reliability`
 3. **Logic & Knowledge Representation (`src/verifier.py`):**
    - Enforces minimum evidence confidence thresholds, authoritative source precedence, numerical/percentage contradiction checks, and negation/antonym conflict rules.
-
+## Execution Modes (Offline-Capable & API-Free)
+- **Zero External LLM APIs:** All PDF parsing, FAISS retrieval, and deterministic logic verification run locally inside the app without calling OpenAI, Gemini, or any external AI API.
+- **Local Mode (Offline):** Runs completely offline on `http://127.0.0.1:8502` once dependencies are installed.
+- **Cloud Demo (Online Access Only):** Deployed on Streamlit Community Cloud so reviewers can open it in a browser without local setup; internet is only needed to access the hosted webpage, not for external AI inference.
 ## Evaluation Results (12-Query Benchmark)
 
 | Metric | Single-Pass Baseline | Verification Agent (Ours) |

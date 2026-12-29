@@ -5,16 +5,14 @@ from pathlib import Path
 from typing import List
 from pydantic import BaseModel
 
-# Allow running both `py src/agent.py` and `py -m src.agent`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.ingest import DocumentChunk, load_and_chunk_corpus
 from src.search import HeuristicEvidenceRetriever, ScoredEvidence
-from src.verifier import LogicClaimVerifier, VerdictStatus, VerificationResult
+from src.verifier import LogicClaimVerifier, VerdictStatus, VerificationResult, is_question
 
 
 class PEASDefinition(BaseModel):
-    """Explicit PEAS specification for the Research & Verification Agent."""
     performance_measure: str
     environment: str
     actuators: str
@@ -22,7 +20,6 @@ class PEASDefinition(BaseModel):
 
 
 class AgentReport(BaseModel):
-    """Complete cited verification report produced by the agent."""
     original_query: str
     sub_queries: List[str]
     verifications: List[VerificationResult]
@@ -32,12 +29,6 @@ class AgentReport(BaseModel):
 
 
 class ResearchVerificationAgent:
-    """
-    Autonomous PEAS Agent that decomposes complex research queries,
-    perceives evidence via Heuristic Search, verifies claims via Logic Rules,
-    and synthesizes a cited report with uncertainty flags.
-    """
-
     def __init__(
         self,
         chunks: List[DocumentChunk],
@@ -55,14 +46,10 @@ class ResearchVerificationAgent:
         self.top_k = top_k
 
     def decompose_query(self, query: str) -> List[str]:
-        """
-        Breaks a compound research prompt into atomic, independently verifiable sub-queries.
-        """
         cleaned = query.strip()
         if not cleaned:
             return []
 
-        # Split on semicolons, explicit transition words, or compound question clauses
         parts = re.split(
             r";|\.\s+(?=[A-Z])|,\s+and\s+|\s+also\s+|\s+and\s+(?=(?:what|how|why|when|where|who|which|is|are|does|do|can)\b)",
             cleaned,
@@ -73,25 +60,23 @@ class ResearchVerificationAgent:
         return sub_queries if sub_queries else [cleaned]
 
     def perceive(self, sub_query: str) -> List[ScoredEvidence]:
-        """Sensor step: retrieves ranked evidence nodes from the environment."""
         return self.retriever.search(sub_query, top_k=self.top_k)
 
     def act(self, query: str) -> AgentReport:
-        """Full Perceive -> Reason -> Act cycle producing a grounded report."""
         start_time = time.perf_counter()
 
         sub_queries = self.decompose_query(query)
+        parent_is_question = is_question(query)
         verifications: List[VerificationResult] = []
         citations: List[str] = []
 
         for sq in sub_queries:
             evidence = self.perceive(sq)
-            result = self.verifier.verify(sq, evidence)
+            result = self.verifier.verify(sq, evidence, force_question=parent_is_question)
             verifications.append(result)
             if result.primary_citation and result.primary_citation not in citations:
                 citations.append(result.primary_citation)
 
-        # Determine overall report status
         statuses = {v.status for v in verifications}
         if VerdictStatus.CONTRADICTED in statuses:
             overall = "CONTAINS_CONTRADICTIONS"
@@ -115,7 +100,6 @@ class ResearchVerificationAgent:
 
 
 def format_report(report: AgentReport) -> str:
-    """Formats an AgentReport into a clean, readable CLI output."""
     lines = [
         "=" * 80,
         f"QUERY:          {report.original_query}",

@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import List, Optional, Set
 from pydantic import BaseModel
 
-# Allow running both `py src/verifier.py` and `py -m src.verifier`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.ingest import load_and_chunk_corpus
@@ -19,7 +18,6 @@ class VerdictStatus(str, Enum):
 
 
 class VerificationResult(BaseModel):
-    """Structured output produced by the Logic Verification Engine."""
     query: str
     status: VerdictStatus
     verified_answer: str
@@ -34,19 +32,24 @@ NEGATION_TERMS: Set[str] = {
 }
 
 QUESTION_STARTERS: Set[str] = {
-    "what", "how", "why", "when", "where", "who", "which", "does", "do", "is", "are", "can"
+    "what", "how", "why", "when", "where", "who", "which", "does", "do",
+    "is", "are", "can", "could", "would", "should", "explain", "describe",
+    "define", "list", "name", "tell", "summarize", "compare", "give",
+    "mention", "state", "outline", "discuss", "identify", "show", "find",
+    "provide",
 }
 
 
 def extract_quantities(text: str) -> Set[str]:
-    """
-    Extracts numeric quantities and percentages (e.g., '42%', '30%', '500')
-    while ignoring 4-digit calendar years (e.g., '2026') to prevent false conflicts.
-    """
-    matches = re.findall(r"\b\d+(?:\.\d+)?%?", text)
+    cleaned = re.sub(
+        r"\b(?:week|chapter|page|slide|section|part|unit|lecture|lec|fig|figure|table|step|vol)\s+\d+\b",
+        " ",
+        text,
+        flags=re.IGNORECASE,
+    )
+    matches = re.findall(r"\b\d+(?:\.\d+)?%?", cleaned)
     quantities = set()
     for m in matches:
-        # Exclude 4-digit years like 2024, 2025, 2026
         if re.fullmatch(r"20\d{2}", m):
             continue
         quantities.add(m)
@@ -54,7 +57,6 @@ def extract_quantities(text: str) -> Set[str]:
 
 
 def is_question(text: str) -> bool:
-    """Determines whether the input is an open question or a declarative claim."""
     cleaned = text.strip().lower()
     if cleaned.endswith("?"):
         return True
@@ -63,11 +65,6 @@ def is_question(text: str) -> bool:
 
 
 class LogicClaimVerifier:
-    """
-    Applies deterministic Logic & Knowledge Representation rules over retrieved
-    evidence chunks to verify claims and flag contradictions or uncertainty.
-    """
-
     def __init__(
         self,
         min_heuristic_threshold: float = 0.28,
@@ -77,14 +74,12 @@ class LogicClaimVerifier:
         self.min_keyword_overlap = min_keyword_overlap
 
     def _has_negation_conflict(self, claim_text: str, evidence_text: str) -> bool:
-        """Checks if one statement negates a predicate affirmed by the other."""
         claim_words = set(re.findall(r"\b[a-z]+\b", claim_text.lower()))
         ev_words = set(re.findall(r"\b[a-z]+\b", evidence_text.lower()))
 
         claim_neg = bool(claim_words.intersection(NEGATION_TERMS))
         ev_neg = bool(ev_words.intersection(NEGATION_TERMS))
 
-        # Special domain antonym check (approved vs banned/prohibited)
         if ("approved" in ev_words and "banned" in claim_words) or (
             "banned" in ev_words and "approved" in claim_words
         ):
@@ -92,11 +87,14 @@ class LogicClaimVerifier:
 
         return claim_neg != ev_neg
 
-    def verify(self, query: str, evidence_list: List[ScoredEvidence]) -> VerificationResult:
-        """Evaluates a query or claim against ranked evidence using logic rules."""
+    def verify(
+        self,
+        query: str,
+        evidence_list: List[ScoredEvidence],
+        force_question: bool = False,
+    ) -> VerificationResult:
         flags: List[str] = []
 
-        # RULE 1: Minimum Evidence Sufficiency Check
         if not evidence_list:
             return VerificationResult(
                 query=query,
@@ -108,7 +106,6 @@ class LogicClaimVerifier:
                 uncertainty_flags=["No documents matched the query."],
             )
 
-        # Prefer the highest-reliability source among valid candidates above threshold
         valid_candidates = [
             ev for ev in evidence_list
             if ev.heuristic_score >= self.min_heuristic_threshold
@@ -136,7 +133,6 @@ class LogicClaimVerifier:
                 ],
             )
 
-        # RULE 2: Cross-Source Conflict Detection among retrieved chunks
         top_quantities = extract_quantities(top.chunk.text)
         top_keywords = extract_keywords(top.chunk.text)
 
@@ -160,11 +156,10 @@ class LogicClaimVerifier:
                     f"Source conflict detected with [{other.chunk.chunk_id}] "
                     f"(values {sec_quantities} vs {top_quantities}); {resolution}"
                 )
-        # If the user entered a declarative claim (not a question), verify its truth value
-        if not is_question(query):
+
+        if not force_question and not is_question(query):
             claim_quantities = extract_quantities(query)
 
-            # RULE 3A: Quantitative Contradiction Check
             if claim_quantities and top_quantities and not claim_quantities.issubset(top_quantities):
                 return VerificationResult(
                     query=query,
@@ -179,7 +174,6 @@ class LogicClaimVerifier:
                     uncertainty_flags=flags,
                 )
 
-            # RULE 3B: Logical Negation / Antonym Contradiction Check
             if self._has_negation_conflict(query, top.chunk.text):
                 return VerificationResult(
                     query=query,
@@ -194,7 +188,6 @@ class LogicClaimVerifier:
                     uncertainty_flags=flags,
                 )
 
-        # RULE 4: Verified Entailment / Grounded Support
         if top.chunk.reliability_weight < 0.8:
             flags.append(
                 f"Grounded in a lower-reliability source ({top.chunk.source_file}, trust={top.chunk.reliability_weight})."

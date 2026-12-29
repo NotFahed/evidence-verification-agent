@@ -11,13 +11,15 @@ from src.agent import ResearchVerificationAgent
 from src.ingest import DocumentChunk, get_source_reliability, load_and_chunk_corpus
 from src.search import STOPWORDS
 
+BASE_DIR = Path(__file__).resolve().parent
+
 st.set_page_config(
-    page_title="EvidenceVerify • AI Document Assistant",
+    page_title="EvidenceVerify | Citation-Grounded Document Q&A",
+    page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# --- CLEAN CHATGPT / GEMINI LIGHT THEME CSS ---
 st.markdown(
     """
 <style>
@@ -29,199 +31,267 @@ st.markdown(
 
 .stApp {
     background-color: #ffffff !important;
-    color: #1f1f1f !important;
+    color: #0f172a !important;
     font-family: 'Inter', sans-serif !important;
 }
 
 .block-container {
-    max-width: 840px !important;
+    max-width: 880px !important;
     padding-top: 1.2rem !important;
     padding-bottom: 6.5rem !important;
 }
 
-/* Top Navbar */
 .brand-bar {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-top: 4px;
+    padding-top: 3px;
+    flex-wrap: wrap;
+}
+
+.logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+}
+
+.logo-mark-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
 }
 
 .brand-name {
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     font-weight: 700;
-    color: #1f1f1f;
+    color: #0f172a;
     letter-spacing: -0.02em;
 }
 
 .doc-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
+    padding: 3px 11px;
     border-radius: 999px;
-    background-color: #f0f4f9;
-    border: 1px solid #dce1e8;
-    color: #1f1f1f;
-    font-size: 0.78rem;
-    font-weight: 600;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 500;
 }
 
-/* Welcome Screen */
 .welcome-header {
     text-align: center;
-    margin-top: 2rem;
-    margin-bottom: 1.6rem;
+    margin-top: 2.2rem;
+    margin-bottom: 1.8rem;
 }
 
 .welcome-title {
-    font-size: 2.35rem;
+    font-size: 2.5rem;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+    letter-spacing: -0.035em;
+    background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.45rem;
 }
 
 .welcome-sub {
     font-size: 1.02rem;
-    color: #5f6368;
+    color: #475569;
+    max-width: 580px;
+    margin: 0 auto;
+    line-height: 1.5;
 }
 
-/* Center Upload Card */
 [data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #f8fafc !important;
     border: 1px solid #e2e8f0 !important;
-    border-radius: 20px !important;
-    padding: 1rem 1.2rem !important;
+    border-radius: 18px !important;
+    padding: 1.1rem 1.3rem !important;
 }
 
 [data-testid="stFileUploader"] section {
     background-color: #ffffff !important;
     border: 1.5px dashed #94a3b8 !important;
-    border-radius: 14px !important;
+    border-radius: 12px !important;
 }
 
-/* Suggestion Prompt Buttons */
 .stButton button {
     width: 100% !important;
-    background-color: #f0f4f9 !important;
-    color: #1f1f1f !important;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
     border: 1px solid #e2e8f0 !important;
-    border-radius: 16px !important;
-    padding: 0.8rem 1rem !important;
-    font-size: 0.85rem !important;
+    border-radius: 12px !important;
+    padding: 0.58rem 0.85rem !important;
+    font-size: 0.82rem !important;
     font-weight: 500 !important;
     text-align: left !important;
-    line-height: 1.4 !important;
+    line-height: 1.35 !important;
     transition: all 0.15s ease !important;
 }
 
 .stButton button:hover {
-    background-color: #e3e9f2 !important;
-    border-color: #cbd5e1 !important;
+    background-color: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    color: #1e3a8a !important;
 }
 
-/* Popover & Download Buttons */
 [data-testid="stPopover"] button, [data-testid="stDownloadButton"] button {
-    background-color: #f0f4f9 !important;
-    color: #1f1f1f !important;
-    border: 1px solid #dce1e8 !important;
-    border-radius: 999px !important;
+    width: 100% !important;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
     font-size: 0.8rem !important;
     font-weight: 600 !important;
-    padding: 0.35rem 0.9rem !important;
+    padding: 0.42rem 0.75rem !important;
 }
 
-/* User & Assistant Chat Bubbles */
-[data-testid="stChatMessage"] {
-    background-color: transparent !important;
-    padding: 0.65rem 0 !important;
+[data-testid="stPopover"] button:hover, [data-testid="stDownloadButton"] button:hover {
+    background-color: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    color: #1e3a8a !important;
 }
 
 .user-msg-row {
     display: flex;
     justify-content: flex-end;
-    margin: 0.4rem 0;
+    margin: 0.9rem 0 0.6rem 0;
 }
 
 .user-msg-bubble {
-    background-color: #f0f4f9;
-    color: #1f1f1f;
-    padding: 0.85rem 1.2rem;
-    border-radius: 22px 22px 4px 22px;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    padding: 0.78rem 1.15rem;
+    border-radius: 18px 18px 4px 18px;
     max-width: 78%;
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     line-height: 1.55;
+}
+
+.assistant-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0.6rem 0 0.55rem 0;
+    flex-wrap: wrap;
+}
+
+.assistant-name {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #0f172a;
 }
 
 .status-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 12px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 600;
-    margin-bottom: 0.65rem;
 }
 
-.sb-supported { background-color: #e6f4ea; color: #137333; }
-.sb-contradicted { background-color: #fce8e6; color: #c5221f; }
-.sb-partial { background-color: #fef7e0; color: #b06000; }
-.sb-insufficient { background-color: #f1f3f4; color: #3c4043; }
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.sb-supported { background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.sb-supported .status-dot { background-color: #059669; }
+
+.sb-contradicted { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.sb-contradicted .status-dot { background-color: #dc2626; }
+
+.sb-partial { background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.sb-partial .status-dot { background-color: #d97706; }
+
+.sb-insufficient { background-color: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
+.sb-insufficient .status-dot { background-color: #64748b; }
 
 .main-answer {
-    font-size: 0.98rem;
+    font-size: 0.97rem;
     line-height: 1.68;
-    color: #1f1f1f;
-    margin-bottom: 0.65rem;
+    color: #0f172a;
+    margin-bottom: 0.6rem;
 }
 
 .detail-list {
-    margin: 0.4rem 0 0.8rem 0;
-    padding-left: 1.2rem;
+    margin: 0.35rem 0 0.75rem 0;
+    padding-left: 1.25rem;
     color: #334155;
     font-size: 0.92rem;
-    line-height: 1.6;
+    line-height: 1.62;
 }
 
 .detail-list li {
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.38rem;
+}
+
+.cite-row {
+    margin-top: 0.35rem;
+    margin-bottom: 0.55rem;
 }
 
 .cite-tag {
     display: inline-block;
     background-color: #eff6ff;
     color: #1d4ed8;
-    border: 1px solid #dbeafe;
-    border-radius: 8px;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
     padding: 2px 9px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 600;
     margin-right: 6px;
     margin-top: 4px;
     font-family: 'JetBrains Mono', monospace;
 }
 
-/* Bottom Chat Input */
+.msg-divider {
+    border: none;
+    border-top: 1px solid #f1f5f9;
+    margin: 1.1rem 0 0.8rem 0;
+}
+
 [data-testid="stChatInput"] {
-    max-width: 840px !important;
+    max-width: 880px !important;
     margin: 0 auto !important;
 }
 
 [data-testid="stChatInput"] > div {
-    background-color: #f0f4f9 !important;
-    border: 1px solid #dce1e8 !important;
-    border-radius: 28px !important;
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 26px !important;
     padding: 4px 10px !important;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
 }
 
 [data-testid="stChatInput"] textarea {
-    color: #1f1f1f !important;
-    font-size: 0.96rem !important;
+    color: #0f172a !important;
+    font-size: 0.95rem !important;
 }
 </style>
 """,
@@ -230,8 +300,13 @@ st.markdown(
 
 
 def smart_chunk_text(raw_text: str, source_name: str, reliability: float, page_num: int = 0) -> List[DocumentChunk]:
-    """Cleans PDF/text line breaks and builds coherent 2-3 sentence evidence chunks."""
     normalized = re.sub(r"\r\n?", "\n", raw_text)
+    normalized = re.sub(
+        r"\s+(?=(?:Q\d+\s*[:.)]|(?:Week|Chapter|Unit|Lecture|Section)\s+\d+\s*[:\-]))",
+        "\n\n",
+        normalized,
+        flags=re.IGNORECASE,
+    )
     paragraphs = re.split(r"\n\s*\n", normalized)
 
     chunks: List[DocumentChunk] = []
@@ -248,7 +323,7 @@ def smart_chunk_text(raw_text: str, source_name: str, reliability: float, page_n
 
         buffer = ""
         for sent in sentences:
-            if len(buffer) + len(sent) <= 400:
+            if len(buffer) + len(sent) <= 450:
                 buffer = f"{buffer} {sent}".strip()
             else:
                 if buffer:
@@ -280,7 +355,6 @@ def smart_chunk_text(raw_text: str, source_name: str, reliability: float, page_n
 
 
 def extract_top_keywords(chunks: List[DocumentChunk], top_n: int = 5) -> List[str]:
-    """Extracts frequent domain terms from the uploaded document."""
     extra_ignore = {
         "like", "also", "used", "using", "make", "made", "give", "name",
         "example", "examples", "question", "questions", "answer", "answers",
@@ -290,6 +364,7 @@ def extract_top_keywords(chunks: List[DocumentChunk], top_n: int = 5) -> List[st
         "from", "that", "this", "they", "them", "their", "with", "when", "what",
         "which", "where", "your", "does", "done", "doing", "mean", "means",
         "common", "handle", "three", "four", "five", "page", "slide", "notes",
+        "explain", "describe", "define", "lecture", "chapter", "guide", "unit",
     }
     words: List[str] = []
     for c in chunks[:50]:
@@ -299,21 +374,19 @@ def extract_top_keywords(chunks: List[DocumentChunk], top_n: int = 5) -> List[st
 
 
 def generate_starter_questions(chunks: List[DocumentChunk]) -> List[str]:
-    """Generates 3 relevant starter prompts automatically from the uploaded document."""
     if not chunks:
         return []
     kws = extract_top_keywords(chunks, top_n=4)
-    k1 = kws[0] if len(kws) > 0 else "main concepts"
-    k2 = kws[1] if len(kws) > 1 else "definitions"
+    k1 = kws[0] if len(kws) > 0 else "key concepts"
+    k2 = kws[1] if len(kws) > 1 else "main rules"
     return [
         "Summarize the main topics and key points in this document.",
-        f"Explain {k1} and {k2} based on the uploaded file.",
+        f"What does this document say about {k1} and {k2}?",
         "What is the nuclear fusion reactor power output in Antarctica?",
     ]
 
 
 def is_overview_request(query: str) -> bool:
-    """Checks if the user is asking for a general summary or overview of the document."""
     q = query.lower().strip()
     overview_triggers = [
         "summarize", "summary", "overview", "what is this document about",
@@ -324,7 +397,6 @@ def is_overview_request(query: str) -> bool:
 
 
 def build_markdown_report(messages: List[Dict[str, Any]], doc_name: str) -> str:
-    """Generates a downloadable Markdown audit log of the chat session."""
     lines = [
         "# Evidence-Grounded Verification Report",
         f"**Document:** {doc_name}",
@@ -338,13 +410,20 @@ def build_markdown_report(messages: List[Dict[str, Any]], doc_name: str) -> str:
         else:
             lines.append(f"**Status:** `{m['overall_status']}` ({m['latency_ms']} ms)\n")
             lines.append(f"{m['answer_body']}\n")
+            if m.get("supporting_points"):
+                for pt in m["supporting_points"]:
+                    lines.append(f"- {pt}")
+                lines.append("")
+            if m.get("flags"):
+                for flag in m["flags"]:
+                    lines.append(f"> Warning: {flag}")
+                lines.append("")
             if m["all_citations"]:
                 lines.append(f"**Citations:** `{', '.join(m['all_citations'])}`\n")
             lines.append("---\n")
     return "\n".join(lines)
 
 
-# --- SESSION STATE ---
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "doc_chunks" not in st.session_state:
@@ -354,46 +433,65 @@ if "doc_title" not in st.session_state:
 if "use_default_corpus" not in st.session_state:
     st.session_state.use_default_corpus = False
 
-# --- TOP HEADER BAR ---
-col_brand, col_bench, col_export, col_reset = st.columns([3.5, 1.15, 1.25, 1.1])
+col_brand, col_bench, col_export, col_clear, col_change = st.columns([3.3, 1.05, 0.95, 1.05, 1.1])
 
 with col_bench:
-    with st.popover("📊 Benchmark"):
-        st.markdown("**12-Query Evaluation Benchmark**")
-        res_file = Path("evaluation_results.json")
-        img_file = Path("evaluation_chart.png")
+    with st.popover("Benchmark"):
+        st.markdown("**12-Query Evaluation Results**")
+        res_file = BASE_DIR / "evaluation_results.json"
+        img_file = BASE_DIR / "evaluation_chart.png"
         if res_file.exists():
-            data = json.loads(res_file.read_text(encoding="utf-8"))
-            ours = data.get("Verification Agent (Ours)", {})
-            base = data.get("Single-Pass Baseline", {})
-            m1, m2 = st.columns(2)
-            m1.metric("Accuracy", f"{ours.get('Verdict Accuracy (%)', 100)}%", f"+{round(ours.get('Verdict Accuracy (%)', 100) - base.get('Verdict Accuracy (%)', 66.7), 1)}%")
-            m2.metric("Hallucination", f"{ours.get('Hallucination Rate (%)', 0)}%", f"{round(ours.get('Hallucination Rate (%)', 0) - base.get('Hallucination Rate (%)', 100), 1)}%")
+            try:
+                data = json.loads(res_file.read_text(encoding="utf-8"))
+                ours = data.get("Verification Agent (Ours)", {})
+                base = data.get("Single-Pass Baseline", {})
+                m1, m2 = st.columns(2)
+                m1.metric(
+                    "Accuracy",
+                    f"{ours.get('Verdict Accuracy (%)', 100)}%",
+                    f"+{round(ours.get('Verdict Accuracy (%)', 100) - base.get('Verdict Accuracy (%)', 66.7), 1)}%",
+                )
+                m2.metric(
+                    "Hallucination",
+                    f"{ours.get('Hallucination Rate (%)', 0)}%",
+                    f"{round(ours.get('Hallucination Rate (%)', 0) - base.get('Hallucination Rate (%)', 100), 1)}%",
+                )
+            except Exception as exc:
+                st.error(f"Could not read benchmark file: {exc}")
         if img_file.exists():
             st.image(str(img_file))
 
 with col_export:
     if st.session_state.messages:
-        md_text = build_markdown_report(st.session_state.messages, st.session_state.doc_title or "Corpus")
+        md_text = build_markdown_report(
+            st.session_state.messages,
+            st.session_state.doc_title or "Sample Research Corpus",
+        )
         st.download_button(
-            "📥 Export Chat",
+            "Export",
             data=md_text,
-            file_name="verification_session.md",
+            file_name="verification_report.md",
             mime="text/markdown",
         )
 
-with col_reset:
-    if st.button("New Chat"):
-        st.session_state.messages = []
-        st.session_state.doc_chunks = []
-        st.session_state.doc_title = ""
-        st.session_state.use_default_corpus = False
-        st.rerun()
+with col_clear:
+    if st.session_state.messages:
+        if st.button("Clear Chat"):
+            st.session_state.messages = []
+            st.rerun()
 
-# Determine active chunks
+with col_change:
+    if st.session_state.doc_chunks or st.session_state.use_default_corpus:
+        if st.button("Change Doc"):
+            st.session_state.messages = []
+            st.session_state.doc_chunks = []
+            st.session_state.doc_title = ""
+            st.session_state.use_default_corpus = False
+            st.rerun()
+
 if st.session_state.use_default_corpus:
-    active_chunks = load_and_chunk_corpus("data/corpus")
-    active_label = f"Default Viva Corpus ({len(active_chunks)} chunks)"
+    active_chunks = load_and_chunk_corpus(str(BASE_DIR / "data" / "corpus"))
+    active_label = f"Sample Research Corpus ({len(active_chunks)} chunks)"
 else:
     active_chunks = st.session_state.doc_chunks
     active_label = (
@@ -404,30 +502,33 @@ else:
 
 with col_brand:
     st.markdown(
-        f'<div class="brand-bar"><span class="brand-name">✨ EvidenceVerify</span><span class="doc-pill">📄 {html.escape(active_label)}</span></div>',
+        f'<div class="brand-bar"><span class="logo-mark">EV</span><span class="brand-name">EvidenceVerify</span><span class="doc-pill">{html.escape(active_label)}</span></div>',
         unsafe_allow_html=True,
     )
 
-st.markdown("<hr style='border:none; border-top:1px solid #f1f5f9; margin:0.6rem 0 1rem 0;'>", unsafe_allow_html=True)
+st.markdown("<hr style='border:none; border-top:1px solid #e2e8f0; margin:0.65rem 0 1.1rem 0;'>", unsafe_allow_html=True)
 
 
-# --- RENDER ASSISTANT MESSAGE ---
 def render_assistant_reply(msg: Dict[str, Any]):
     status = msg["overall_status"]
     badge_cls = "sb-insufficient"
-    badge_text = "○ Insufficient Evidence"
+    badge_text = "Insufficient Evidence"
     if status == "FULLY_SUPPORTED":
         badge_cls = "sb-supported"
-        badge_text = "✓ Verified from Document"
+        badge_text = "Verified from Document"
     elif status == "CONTAINS_CONTRADICTIONS":
         badge_cls = "sb-contradicted"
-        badge_text = "✕ Contradiction Detected"
+        badge_text = "Contradiction Detected"
     elif status == "PARTIALLY_SUPPORTED":
         badge_cls = "sb-partial"
-        badge_text = "⚠ Partially Supported"
+        badge_text = "Partially Supported"
 
     st.markdown(
-        f'<div class="status-badge {badge_cls}">{badge_text} &bull; {msg["latency_ms"]} ms</div>',
+        f'<div class="assistant-head">'
+        f'<span class="logo-mark-sm">EV</span>'
+        f'<span class="assistant-name">EvidenceVerify</span>'
+        f'<span class="status-badge {badge_cls}"><span class="status-dot"></span>{badge_text} &bull; {msg["latency_ms"]} ms</span>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -441,31 +542,32 @@ def render_assistant_reply(msg: Dict[str, Any]):
         st.warning(flag)
 
     if msg.get("all_citations"):
-        tags_html = "".join(f'<span class="cite-tag">📄 {html.escape(c)}</span>' for c in msg["all_citations"])
-        st.markdown(tags_html, unsafe_allow_html=True)
+        tags_html = "".join(f'<span class="cite-tag">{html.escape(c)}</span>' for c in msg["all_citations"])
+        st.markdown(f'<div class="cite-row">{tags_html}</div>', unsafe_allow_html=True)
 
     if msg.get("trace"):
-        with st.expander("PEAS Agent & Logic Rule Trace (For Viva)"):
+        with st.expander("Verification Trace & Logic Rules"):
             for idx, t in enumerate(msg["trace"], start=1):
                 st.markdown(
                     f"**Sub-Query {idx}:** `{t['query']}`  \n"
-                    f"Status: `{t['status']}` | Rule: `{t['applied_rule']}` | Heuristic Score: `{t['confidence_score']}`"
+                    f"Status: `{t['status']}` | Rule: `{t['applied_rule']}` | "
+                    f"Score: `{t['confidence_score']}` | Citation: `{t.get('citation') or 'None'}`"
                 )
 
+    st.markdown('<hr class="msg-divider">', unsafe_allow_html=True)
 
-# --- MAIN VIEW: WELCOME + UPLOAD OR CHAT CONVERSATION ---
+
 if not st.session_state.messages:
     st.markdown(
         """
 <div class="welcome-header">
-<div class="welcome-title">Hello, Fahad</div>
-<div class="welcome-sub">Upload any PDF or paste your notes below, then ask any question about it.</div>
+<div class="welcome-title">EvidenceVerify</div>
+<div class="welcome-sub">Upload any PDF or paste text to verify factual claims, retrieve cited evidence, and block unsupported answers.</div>
 </div>
 """,
         unsafe_allow_html=True,
     )
 
-    # Prominent Centered Upload / Input Box when no document is loaded yet
     if not active_chunks:
         with st.container(border=True):
             up_col, txt_col = st.columns([1, 1], gap="large")
@@ -479,48 +581,57 @@ if not st.session_state.messages:
                 notes_input = st.text_area(
                     "Or Paste Reference Text",
                     height=115,
-                    placeholder="Paste lecture notes, rules, or any paragraph here...",
+                    placeholder="Paste lecture notes, articles, or policy text here...",
                 )
                 if st.button("Use Pasted Text"):
                     if notes_input.strip():
-                        st.session_state.doc_chunks = smart_chunk_text(notes_input, "pasted_notes.txt", 1.0)
-                        st.session_state.doc_title = "Pasted Notes"
-                        st.rerun()
+                        pasted_chunks = smart_chunk_text(notes_input, "pasted_notes.txt", 1.0)
+                        if pasted_chunks:
+                            st.session_state.doc_chunks = pasted_chunks
+                            st.session_state.doc_title = "Pasted Notes"
+                            st.rerun()
+                        else:
+                            st.warning("Text is too short. Please paste at least one full sentence (20+ characters).")
+                    else:
+                        st.warning("Please paste some text first.")
 
-            # Auto-index immediately as soon as a file is selected
             if uploaded:
                 extracted_chunks: List[DocumentChunk] = []
                 names: List[str] = []
                 for f in uploaded:
-                    f.seek(0)
-                    rel = get_source_reliability(f.name)
-                    if f.name.lower().endswith(".txt"):
-                        content = f.read().decode("utf-8", errors="ignore")
-                        extracted_chunks.extend(smart_chunk_text(content, f.name, rel))
-                        names.append(f.name)
-                    elif f.name.lower().endswith(".pdf"):
-                        reader = PdfReader(f)
-                        for p_num, page in enumerate(reader.pages, start=1):
-                            p_text = page.extract_text() or ""
-                            extracted_chunks.extend(smart_chunk_text(p_text, f.name, rel, page_num=p_num))
-                        names.append(f"{f.name} ({len(reader.pages)}p)")
+                    try:
+                        f.seek(0)
+                        rel = get_source_reliability(f.name)
+                        if f.name.lower().endswith(".txt"):
+                            content = f.read().decode("utf-8", errors="ignore")
+                            extracted_chunks.extend(smart_chunk_text(content, f.name, rel))
+                            names.append(f.name)
+                        elif f.name.lower().endswith(".pdf"):
+                            reader = PdfReader(f)
+                            for p_num, page in enumerate(reader.pages, start=1):
+                                p_text = page.extract_text() or ""
+                                extracted_chunks.extend(smart_chunk_text(p_text, f.name, rel, page_num=p_num))
+                            names.append(f"{f.name} ({len(reader.pages)}p)")
+                    except Exception as exc:
+                        st.error(f"Could not read {f.name}: {exc}")
 
                 if extracted_chunks:
                     st.session_state.doc_chunks = extracted_chunks
                     st.session_state.doc_title = ", ".join(names)
                     st.rerun()
+                else:
+                    st.warning("No readable text found in the uploaded file. Scanned image PDFs are not supported; upload a text-based PDF or paste text.")
 
         st.write("")
-        _, mid_btn, _ = st.columns([1.2, 1.6, 1.2])
+        _, mid_btn, _ = st.columns([1.3, 1.4, 1.3])
         with mid_btn:
-            if st.button("Or Load Default Benchmark Corpus (Viva Demo)"):
+            if st.button("Load Sample Corpus"):
                 st.session_state.use_default_corpus = True
                 st.rerun()
 
     else:
-        # Document is loaded! Show ready status + 3 auto-generated question cards
         kws = extract_top_keywords(active_chunks, top_n=6)
-        st.info(f"**Document Ready!** Indexed **{len(active_chunks)} chunks**. Key topics detected: `{', '.join(kws)}`")
+        st.info(f"**Document Ready:** Indexed **{len(active_chunks)} chunks**. Key topics: `{', '.join(kws)}`")
 
         starter_qs = (
             [
@@ -539,7 +650,6 @@ if not st.session_state.messages:
                 st.rerun()
 
 else:
-    # Render active chat history
     for msg in st.session_state.messages:
         if msg["role"] == "user":
             st.markdown(
@@ -547,11 +657,9 @@ else:
                 unsafe_allow_html=True,
             )
         else:
-            with st.chat_message("assistant", avatar="✨"):
-                render_assistant_reply(msg)
+            render_assistant_reply(msg)
 
-# --- BOTTOM PINNED CHAT INPUT ---
-typed_prompt = st.chat_input("Ask any question about your uploaded document...")
+typed_prompt = st.chat_input("Ask any question or enter a claim to verify...")
 user_prompt = typed_prompt or st.session_state.pop("queued_prompt", None)
 
 if user_prompt:
@@ -569,10 +677,10 @@ if user_prompt:
             "trace": [],
         }
     else:
-        agent = ResearchVerificationAgent(active_chunks, min_heuristic_threshold=0.22)
+        threshold = 0.28 if st.session_state.use_default_corpus else 0.24
+        agent = ResearchVerificationAgent(active_chunks, min_heuristic_threshold=threshold)
         report = agent.act(user_prompt)
 
-        # Handle broad summary/overview queries cleanly across top document chunks
         if is_overview_request(user_prompt) and active_chunks:
             step = max(1, len(active_chunks) // 4)
             sampled = [active_chunks[i] for i in range(0, len(active_chunks), step)][:4]
@@ -581,7 +689,7 @@ if user_prompt:
                 "role": "assistant",
                 "overall_status": "FULLY_SUPPORTED",
                 "latency_ms": report.latency_ms,
-                "answer_body": f"Here are the key sections and concepts extracted from {st.session_state.doc_title or 'the document'}:",
+                "answer_body": f"Here are the key sections and concepts extracted from {st.session_state.doc_title or 'the sample corpus'}:",
                 "supporting_points": [f"{c.text} [{c.chunk_id}]" for c in sampled],
                 "flags": [],
                 "all_citations": cites,
@@ -591,6 +699,7 @@ if user_prompt:
                         "status": "SUPPORTED",
                         "applied_rule": "DOCUMENT_OVERVIEW_SYNTHESIS",
                         "confidence_score": 1.0,
+                        "citation": cites[0] if cites else None,
                     }
                 ],
             }
@@ -614,9 +723,11 @@ if user_prompt:
                     added_for_sq = 0
                     for ev in matches:
                         if (
-                            ev.heuristic_score >= 0.35
+                            ev.heuristic_score >= 0.32
+                            and ev.keyword_overlap >= 0.18
                             and ev.chunk.chunk_id not in all_cites
                             and ev.chunk.chunk_id not in seen_bullets
+                            and ev.chunk.text.strip() not in primary_texts
                         ):
                             supporting_bullets.append(f"{ev.chunk.text} [{ev.chunk.chunk_id}]")
                             seen_bullets.add(ev.chunk.chunk_id)
@@ -639,6 +750,7 @@ if user_prompt:
                         "status": v.status.value,
                         "applied_rule": v.applied_rule,
                         "confidence_score": v.confidence_score,
+                        "citation": v.primary_citation,
                     }
                     for v in report.verifications
                 ],

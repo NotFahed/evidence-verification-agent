@@ -1,3 +1,4 @@
+import base64
 import html
 import json
 import re
@@ -13,6 +14,25 @@ from src.search import STOPWORDS
 
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_PATH = BASE_DIR / "assets" / "ev-logo.png"
+LOGO_SVG_PATH = BASE_DIR / "assets" / "ev-logo.svg"
+LOGO_SVG_URI = (
+    "data:image/svg+xml;base64,"
+    + base64.b64encode(
+        LOGO_SVG_PATH.read_text(encoding="utf-8-sig").strip().encode("utf-8")
+    ).decode("ascii")
+    if LOGO_SVG_PATH.exists()
+    else ""
+)
+LOGO_HTML_LG = (
+    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:34px;height:34px;border-radius:9px;display:inline-block;flex-shrink:0;" />'
+    if LOGO_SVG_URI
+    else '<span class="logo-mark">EV</span>'
+)
+LOGO_HTML_SM = (
+    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:24px;height:24px;border-radius:6px;display:inline-block;flex-shrink:0;" />'
+    if LOGO_SVG_URI
+    else '<span class="logo-mark-sm">EV</span>'
+)
 
 st.set_page_config(
     page_title="EvidenceVerify",
@@ -476,7 +496,7 @@ else:
     )
 
 st.markdown(
-    f'<div class="brand-bar"><span class="logo-mark">EV</span><span class="brand-name">EvidenceVerify</span><span class="doc-pill">{html.escape(active_label)}</span></div>',
+    f'<div class="brand-bar">{LOGO_HTML_LG}<span class="brand-name">EvidenceVerify</span><span class="doc-pill">{html.escape(active_label)}</span></div>',
     unsafe_allow_html=True,
 )
 
@@ -552,7 +572,7 @@ def render_assistant_reply(msg: Dict[str, Any]):
 
     st.markdown(
         f'<div class="assistant-head">'
-        f'<span class="logo-mark-sm">EV</span>'
+        f'{LOGO_HTML_SM}'
         f'<span class="assistant-name">EvidenceVerify</span>'
         f'<span class="status-badge {badge_cls}"><span class="status-dot"></span>{badge_text} &bull; {msg["latency_ms"]} milliseconds</span>'
         f'</div>',

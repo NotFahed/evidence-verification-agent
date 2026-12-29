@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="256" height="256">
+  <defs>
+    <linearGradient id="evGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#evGrad)" />
+  <g fill="#ffffff">
+    <rect x="181" y="242" width="78" height="440" rx="14" />
+    <rect x="181" y="242" width="290" height="78" rx="14" />
+    <rect x="181" y="423" width="250" height="78" rx="14" />
+    <rect x="181" y="604" width="290" height="78" rx="14" />
+    <polygon points="526,242 607,242 684,524 761,242 842,242 722,682 646,682" />
+  </g>
+  <rect x="342" y="746" width="340" height="36" rx="18" fill="#10b981" />
+</svg>

@@ -12,10 +12,11 @@ from src.ingest import DocumentChunk, get_source_reliability, load_and_chunk_cor
 from src.search import STOPWORDS
 
 BASE_DIR = Path(__file__).resolve().parent
+LOGO_PATH = BASE_DIR / "assets" / "ev-logo.png"
 
 st.set_page_config(
-    page_title="EvidenceVerify | Citation-Grounded Document Q&A",
-    page_icon="🛡️",
+    page_title="EvidenceVerify",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else None,
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -36,8 +37,8 @@ st.markdown(
 }
 
 .block-container {
-    max-width: 880px !important;
-    padding-top: 1.2rem !important;
+    max-width: 980px !important;
+    padding-top: 1.25rem !important;
     padding-bottom: 6.5rem !important;
 }
 
@@ -45,22 +46,22 @@ st.markdown(
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-top: 3px;
     flex-wrap: wrap;
+    margin-bottom: 0.75rem;
 }
 
 .logo-mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
     color: #ffffff;
-    font-size: 0.78rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     flex-shrink: 0;
 }
 
@@ -75,12 +76,12 @@ st.markdown(
     color: #ffffff;
     font-size: 0.65rem;
     font-weight: 700;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     flex-shrink: 0;
 }
 
 .brand-name {
-    font-size: 1.18rem;
+    font-size: 1.25rem;
     font-weight: 700;
     color: #0f172a;
     letter-spacing: -0.02em;
@@ -89,23 +90,26 @@ st.markdown(
 .doc-pill {
     display: inline-flex;
     align-items: center;
-    padding: 3px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
     background-color: #f1f5f9;
     border: 1px solid #e2e8f0;
     color: #334155;
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 500;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 
 .welcome-header {
     text-align: center;
-    margin-top: 2.2rem;
-    margin-bottom: 1.8rem;
+    margin-top: 2rem;
+    margin-bottom: 1.7rem;
 }
 
 .welcome-title {
-    font-size: 2.5rem;
+    font-size: 2.55rem;
     font-weight: 700;
     letter-spacing: -0.035em;
     background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 100%);
@@ -117,9 +121,9 @@ st.markdown(
 .welcome-sub {
     font-size: 1.02rem;
     color: #475569;
-    max-width: 580px;
+    max-width: 640px;
     margin: 0 auto;
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
 [data-testid="stVerticalBlockBorderWrapper"] {
@@ -135,38 +139,43 @@ st.markdown(
     border-radius: 12px !important;
 }
 
-.stButton button {
+.stButton button,
+[data-testid="stPopover"] button,
+[data-testid="stDownloadButton"] button {
     width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
     background-color: #f8fafc !important;
     color: #0f172a !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 12px !important;
-    padding: 0.58rem 0.85rem !important;
-    font-size: 0.82rem !important;
+    padding: 0.62rem 1rem !important;
+    font-size: 0.86rem !important;
     font-weight: 500 !important;
-    text-align: left !important;
-    line-height: 1.35 !important;
+    text-align: center !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
     transition: all 0.15s ease !important;
 }
 
-.stButton button:hover {
-    background-color: #eef2ff !important;
-    border-color: #c7d2fe !important;
-    color: #1e3a8a !important;
+.stButton button p,
+[data-testid="stPopover"] button p,
+[data-testid="stDownloadButton"] button p {
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    margin: 0 !important;
 }
 
-[data-testid="stPopover"] button, [data-testid="stDownloadButton"] button {
-    width: 100% !important;
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
-    font-size: 0.8rem !important;
-    font-weight: 600 !important;
-    padding: 0.42rem 0.75rem !important;
-}
-
-[data-testid="stPopover"] button:hover, [data-testid="stDownloadButton"] button:hover {
+.stButton button:hover,
+[data-testid="stPopover"] button:hover,
+[data-testid="stDownloadButton"] button:hover {
     background-color: #eef2ff !important;
     border-color: #c7d2fe !important;
     color: #1e3a8a !important;
@@ -182,11 +191,13 @@ st.markdown(
     background-color: #f1f5f9;
     color: #0f172a;
     border: 1px solid #e2e8f0;
-    padding: 0.78rem 1.15rem;
+    padding: 0.8rem 1.2rem;
     border-radius: 18px 18px 4px 18px;
-    max-width: 78%;
+    max-width: 82%;
     font-size: 0.95rem;
     line-height: 1.55;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 
 .assistant-head {
@@ -198,7 +209,7 @@ st.markdown(
 }
 
 .assistant-name {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: #0f172a;
 }
@@ -207,10 +218,11 @@ st.markdown(
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 600;
+    white-space: normal;
 }
 
 .status-dot {
@@ -218,6 +230,7 @@ st.markdown(
     height: 6px;
     border-radius: 50%;
     display: inline-block;
+    flex-shrink: 0;
 }
 
 .sb-supported { background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
@@ -237,18 +250,22 @@ st.markdown(
     line-height: 1.68;
     color: #0f172a;
     margin-bottom: 0.6rem;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 
 .detail-list {
     margin: 0.35rem 0 0.75rem 0;
     padding-left: 1.25rem;
     color: #334155;
-    font-size: 0.92rem;
+    font-size: 0.93rem;
     line-height: 1.62;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 
 .detail-list li {
-    margin-bottom: 0.38rem;
+    margin-bottom: 0.4rem;
 }
 
 .cite-row {
@@ -262,12 +279,26 @@ st.markdown(
     color: #1d4ed8;
     border: 1px solid #bfdbfe;
     border-radius: 7px;
-    padding: 2px 9px;
-    font-size: 0.74rem;
+    padding: 3px 10px;
+    font-size: 0.75rem;
     font-weight: 600;
     margin-right: 6px;
-    margin-top: 4px;
+    margin-top: 5px;
     font-family: 'JetBrains Mono', monospace;
+    white-space: normal;
+    word-break: break-word;
+}
+
+div[data-testid="stExpander"] code {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+}
+
+div[data-testid="stMetricLabel"] p,
+div[data-testid="stMetricValue"] {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
 }
 
 .msg-divider {
@@ -277,7 +308,7 @@ st.markdown(
 }
 
 [data-testid="stChatInput"] {
-    max-width: 880px !important;
+    max-width: 980px !important;
     margin: 0 auto !important;
 }
 
@@ -433,62 +464,6 @@ if "doc_title" not in st.session_state:
 if "use_default_corpus" not in st.session_state:
     st.session_state.use_default_corpus = False
 
-col_brand, col_bench, col_export, col_clear, col_change = st.columns([3.3, 1.05, 0.95, 1.05, 1.1])
-
-with col_bench:
-    with st.popover("Benchmark"):
-        st.markdown("**12-Query Evaluation Results**")
-        res_file = BASE_DIR / "evaluation_results.json"
-        img_file = BASE_DIR / "evaluation_chart.png"
-        if res_file.exists():
-            try:
-                data = json.loads(res_file.read_text(encoding="utf-8"))
-                ours = data.get("Verification Agent (Ours)", {})
-                base = data.get("Single-Pass Baseline", {})
-                m1, m2 = st.columns(2)
-                m1.metric(
-                    "Accuracy",
-                    f"{ours.get('Verdict Accuracy (%)', 100)}%",
-                    f"+{round(ours.get('Verdict Accuracy (%)', 100) - base.get('Verdict Accuracy (%)', 66.7), 1)}%",
-                )
-                m2.metric(
-                    "Hallucination",
-                    f"{ours.get('Hallucination Rate (%)', 0)}%",
-                    f"{round(ours.get('Hallucination Rate (%)', 0) - base.get('Hallucination Rate (%)', 100), 1)}%",
-                )
-            except Exception as exc:
-                st.error(f"Could not read benchmark file: {exc}")
-        if img_file.exists():
-            st.image(str(img_file))
-
-with col_export:
-    if st.session_state.messages:
-        md_text = build_markdown_report(
-            st.session_state.messages,
-            st.session_state.doc_title or "Sample Research Corpus",
-        )
-        st.download_button(
-            "Export",
-            data=md_text,
-            file_name="verification_report.md",
-            mime="text/markdown",
-        )
-
-with col_clear:
-    if st.session_state.messages:
-        if st.button("Clear Chat"):
-            st.session_state.messages = []
-            st.rerun()
-
-with col_change:
-    if st.session_state.doc_chunks or st.session_state.use_default_corpus:
-        if st.button("Change Doc"):
-            st.session_state.messages = []
-            st.session_state.doc_chunks = []
-            st.session_state.doc_title = ""
-            st.session_state.use_default_corpus = False
-            st.rerun()
-
 if st.session_state.use_default_corpus:
     active_chunks = load_and_chunk_corpus(str(BASE_DIR / "data" / "corpus"))
     active_label = f"Sample Research Corpus ({len(active_chunks)} chunks)"
@@ -500,13 +475,65 @@ else:
         else "No document loaded"
     )
 
-with col_brand:
-    st.markdown(
-        f'<div class="brand-bar"><span class="logo-mark">EV</span><span class="brand-name">EvidenceVerify</span><span class="doc-pill">{html.escape(active_label)}</span></div>',
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    f'<div class="brand-bar"><span class="logo-mark">EV</span><span class="brand-name">EvidenceVerify</span><span class="doc-pill">{html.escape(active_label)}</span></div>',
+    unsafe_allow_html=True,
+)
 
-st.markdown("<hr style='border:none; border-top:1px solid #e2e8f0; margin:0.65rem 0 1.1rem 0;'>", unsafe_allow_html=True)
+nav_bench, nav_export, nav_clear, nav_change = st.columns(4, gap="small")
+
+with nav_bench:
+    with st.popover("Benchmark"):
+        st.markdown("**12-Query Evaluation Results**")
+        res_file = BASE_DIR / "evaluation_results.json"
+        img_file = BASE_DIR / "evaluation_chart.png"
+        if res_file.exists():
+            try:
+                data = json.loads(res_file.read_text(encoding="utf-8"))
+                ours = data.get("Verification Agent (Ours)", {})
+                base = data.get("Single-Pass Baseline", {})
+                acc = ours.get("Verdict Accuracy (%)", 100)
+                base_acc = base.get("Verdict Accuracy (%)", 66.7)
+                hal = ours.get("Hallucination Rate (%)", 0)
+                base_hal = base.get("Hallucination Rate (%)", 100)
+                cov = ours.get("Evidence Coverage (%)", 100)
+                st.metric("Verdict Accuracy", f"{acc}%", f"+{round(acc - base_acc, 1)}%")
+                st.metric("Hallucination Rate", f"{hal}%", f"{round(hal - base_hal, 1)}%")
+                st.metric("Evidence Coverage", f"{cov}%")
+            except Exception as exc:
+                st.error(f"Could not read benchmark file: {exc}")
+        if img_file.exists():
+            st.image(str(img_file))
+
+with nav_export:
+    if st.session_state.messages:
+        md_text = build_markdown_report(
+            st.session_state.messages,
+            st.session_state.doc_title or "Sample Research Corpus",
+        )
+        st.download_button(
+            "Export Report",
+            data=md_text,
+            file_name="verification_report.md",
+            mime="text/markdown",
+        )
+
+with nav_clear:
+    if st.session_state.messages:
+        if st.button("Clear Chat"):
+            st.session_state.messages = []
+            st.rerun()
+
+with nav_change:
+    if st.session_state.doc_chunks or st.session_state.use_default_corpus:
+        if st.button("Change Document"):
+            st.session_state.messages = []
+            st.session_state.doc_chunks = []
+            st.session_state.doc_title = ""
+            st.session_state.use_default_corpus = False
+            st.rerun()
+
+st.markdown("<hr style='border:none; border-top:1px solid #e2e8f0; margin:0.7rem 0 1.1rem 0;'>", unsafe_allow_html=True)
 
 
 def render_assistant_reply(msg: Dict[str, Any]):
@@ -527,7 +554,7 @@ def render_assistant_reply(msg: Dict[str, Any]):
         f'<div class="assistant-head">'
         f'<span class="logo-mark-sm">EV</span>'
         f'<span class="assistant-name">EvidenceVerify</span>'
-        f'<span class="status-badge {badge_cls}"><span class="status-dot"></span>{badge_text} &bull; {msg["latency_ms"]} ms</span>'
+        f'<span class="status-badge {badge_cls}"><span class="status-dot"></span>{badge_text} &bull; {msg["latency_ms"]} milliseconds</span>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -550,8 +577,10 @@ def render_assistant_reply(msg: Dict[str, Any]):
             for idx, t in enumerate(msg["trace"], start=1):
                 st.markdown(
                     f"**Sub-Query {idx}:** `{t['query']}`  \n"
-                    f"Status: `{t['status']}` | Rule: `{t['applied_rule']}` | "
-                    f"Score: `{t['confidence_score']}` | Citation: `{t.get('citation') or 'None'}`"
+                    f"Status: `{t['status']}`  \n"
+                    f"Logic Rule: `{t['applied_rule']}`  \n"
+                    f"Score: `{t['confidence_score']}`  \n"
+                    f"Citation: `{t.get('citation') or 'None'}`"
                 )
 
     st.markdown('<hr class="msg-divider">', unsafe_allow_html=True)
@@ -591,7 +620,7 @@ if not st.session_state.messages:
                             st.session_state.doc_title = "Pasted Notes"
                             st.rerun()
                         else:
-                            st.warning("Text is too short. Please paste at least one full sentence (20+ characters).")
+                            st.warning("Text is too short. Please paste at least one full sentence (20 or more characters).")
                     else:
                         st.warning("Please paste some text first.")
 
@@ -608,10 +637,12 @@ if not st.session_state.messages:
                             names.append(f.name)
                         elif f.name.lower().endswith(".pdf"):
                             reader = PdfReader(f)
+                            page_count = len(reader.pages)
                             for p_num, page in enumerate(reader.pages, start=1):
                                 p_text = page.extract_text() or ""
                                 extracted_chunks.extend(smart_chunk_text(p_text, f.name, rel, page_num=p_num))
-                            names.append(f"{f.name} ({len(reader.pages)}p)")
+                            page_word = "page" if page_count == 1 else "pages"
+                            names.append(f"{f.name} ({page_count} {page_word})")
                     except Exception as exc:
                         st.error(f"Could not read {f.name}: {exc}")
 
@@ -623,7 +654,7 @@ if not st.session_state.messages:
                     st.warning("No readable text found in the uploaded file. Scanned image PDFs are not supported; upload a text-based PDF or paste text.")
 
         st.write("")
-        _, mid_btn, _ = st.columns([1.3, 1.4, 1.3])
+        _, mid_btn, _ = st.columns([1.2, 1.6, 1.2])
         with mid_btn:
             if st.button("Load Sample Corpus"):
                 st.session_state.use_default_corpus = True
@@ -643,7 +674,7 @@ if not st.session_state.messages:
             else generate_starter_questions(active_chunks)
         )
 
-        q_cols = st.columns(len(starter_qs))
+        q_cols = st.columns(len(starter_qs), gap="small")
         for col, q_item in zip(q_cols, starter_qs):
             if col.button(q_item):
                 st.session_state["queued_prompt"] = q_item
@@ -670,7 +701,7 @@ if user_prompt:
             "role": "assistant",
             "overall_status": "INSUFFICIENT_EVIDENCE",
             "latency_ms": 0.0,
-            "answer_body": "Please upload a PDF/TXT file or paste text in the box above first, then ask your question.",
+            "answer_body": "Please upload a PDF or TXT file or paste text in the box above first, then ask your question.",
             "supporting_points": [],
             "flags": [],
             "all_citations": [],

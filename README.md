@@ -25,7 +25,7 @@ Standard retrieval pipelines frequently hallucinate answers on unanswerable quer
 | Metric | Single-Pass Baseline | Verification Agent (Ours) |
 | :--- | :---: | :---: |
 | **Verdict Accuracy (%)** | 66.7% | **100.0%** |
-| **Evidence Coverage (%)** | 83.3% | **100.0%** |
+| **Evidence Coverage (%)** | 75.0% | **100.0%** |
 | **Hallucination Rate (%)** | 100.0% | **0.0%** |
 
 ![Evaluation Chart](evaluation_chart.png)

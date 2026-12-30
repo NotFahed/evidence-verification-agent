@@ -48,3 +48,20 @@ py src/evaluate.py
 
 # 5. Run automated unit tests
 py -m pytest -v
+## Screenshots
+| Dark Mode | Light Mode (Bulb ON) |
+| :---: | :---: |
+| ![Dark Mode](assets/dark-mode.png) | ![Light Mode](assets/light-mode.png) |
+
+| Contradiction Detected | Insufficient Evidence |
+| :---: | :---: |
+| ![Contradiction](assets/contradiction.png) | ![Insufficient](assets/insufficient.png) |
+
+## QA Testing
+See [TESTING.md](TESTING.md) for the full 10-case manual verification checklist covering edge cases, citations, theme contrast, benchmark metrics, and report export.
+
+## Team & Contributions
+| Member | Student ID | Contributions |
+| :--- | :--- | :--- |
+| *Fahad Shahbaz* | F2024376275 | Verification agent pipeline, FAISS retrieval, Streamlit UI, hanging-bulb Dark/Light toggle, deployment |
+| *Faheem Shahbaz* | F2024376276 | QA & edge-case testing (TESTING.md), UI screenshots, README.md documentation, demo walkthrough |

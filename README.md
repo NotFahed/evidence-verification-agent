@@ -51,11 +51,11 @@ py -m pytest -v
 ## Screenshots
 | Dark Mode | Light Mode (Bulb ON) |
 | :---: | :---: |
-| ![Dark Mode](assets/dark-mode.png) | ![Light Mode](assets/light-mode.png) |
+| ![Dark Mode](assets/Dark%20mode.PNG) | ![Light Mode](assets/lightmode.PNG) |
 
 | Contradiction Detected | Insufficient Evidence |
 | :---: | :---: |
-| ![Contradiction](assets/contradiction.png) | ![Insufficient](assets/insufficient.png) |
+| ![Contradiction](assets/contradiction.PNG) | ![Insufficient](assets/nuclear%20fusion.png) |
 
 ## QA Testing
 See [TESTING.md](TESTING.md) for the full 10-case manual verification checklist covering edge cases, citations, theme contrast, benchmark metrics, and report export.

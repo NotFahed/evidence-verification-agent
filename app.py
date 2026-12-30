@@ -26,12 +26,12 @@ LOGO_SVG_URI = (
     else ""
 )
 LOGO_HTML_LG = (
-    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:36px;height:36px;border-radius:10px;display:inline-block;flex-shrink:0;border:1px solid rgba(56,189,248,0.42);box-shadow:0 0 18px rgba(16,185,129,0.28);" />'
+    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:36px;height:36px;border-radius:4px;display:inline-block;flex-shrink:0;border:1px solid #C9C2B4;" />'
     if LOGO_SVG_URI
     else '<span class="logo-mark">EV</span>'
 )
 LOGO_HTML_SM = (
-    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:26px;height:26px;border-radius:7px;display:inline-block;flex-shrink:0;border:1px solid rgba(56,189,248,0.36);" />'
+    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:22px;height:22px;border-radius:3px;display:inline-block;flex-shrink:0;border:1px solid #C9C2B4;" />'
     if LOGO_SVG_URI
     else '<span class="logo-mark-sm">EV</span>'
 )
@@ -46,176 +46,77 @@ st.set_page_config(
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
 
 #MainMenu, footer, header, [data-testid="stSidebar"], [data-testid="collapsedControl"] {
     display: none !important;
 }
 
-@keyframes auroraDriftA {
-    0% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.78; }
-    50% { transform: translate3d(6%, 5%, 0) scale(1.12); opacity: 1; }
-    100% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.78; }
-}
-
-@keyframes auroraDriftB {
-    0% { transform: translate3d(3%, 4%, 0) scale(1.04); opacity: 0.72; }
-    50% { transform: translate3d(-5%, -4%, 0) scale(1.14); opacity: 0.96; }
-    100% { transform: translate3d(3%, 4%, 0) scale(1.04); opacity: 0.72; }
-}
-
-@keyframes gridFloat {
-    0% { background-position: 0 0; }
-    100% { background-position: 56px 56px; }
-}
-
-@keyframes beamSweep {
-    0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-    18% { opacity: 0.35; }
-    55% { opacity: 0.16; }
-    100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
-}
-
-@keyframes statusPulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.42); opacity: 0.48; }
-}
-
 html, body, .stApp {
-    background-color: #05080f !important;
-    color: #e2e8f0 !important;
-    font-family: 'Inter', sans-serif !important;
+    background-color: #F4F1EA !important;
+    color: #181A1B !important;
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif !important;
 }
 
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"],
 [data-testid="stMain"] > div {
-    background: transparent !important;
-}
-
-[data-testid="stElementContainer"]:has(.fx-bg) {
-    height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-}
-
-.fx-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    background: radial-gradient(circle at 50% 0%, #0b1424 0%, #05080f 60%, #03050a 100%);
-}
-
-.fx-orb-a {
-    position: absolute;
-    top: -18%;
-    left: -10%;
-    width: 58vmax;
-    height: 58vmax;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.06) 42%, transparent 70%);
-    filter: blur(55px);
-    animation: auroraDriftA 18s ease-in-out infinite;
-}
-
-.fx-orb-b {
-    position: absolute;
-    bottom: -22%;
-    right: -12%;
-    width: 62vmax;
-    height: 62vmax;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(6, 182, 212, 0.20) 0%, rgba(99, 102, 241, 0.12) 45%, transparent 72%);
-    filter: blur(60px);
-    animation: auroraDriftB 21s ease-in-out infinite;
-}
-
-.fx-dots {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9) 0%, transparent 76%);
-    -webkit-mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9) 0%, transparent 76%);
-    animation: gridFloat 26s linear infinite;
-}
-
-.fx-beam {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 28%;
-    background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.09) 50%, transparent 100%);
-    animation: beamSweep 11s ease-in-out infinite;
-}
-
-.fx-vignette {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at center, transparent 42%, rgba(3, 5, 10, 0.58) 82%, rgba(3, 5, 10, 0.92) 100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .fx-orb-a, .fx-orb-b, .fx-dots, .fx-beam, .eyebrow-dot, .status-dot {
-        animation: none !important;
-    }
+    background-color: #F4F1EA !important;
+    color: #181A1B !important;
 }
 
 .block-container,
 [data-testid="stMainBlockContainer"] {
-    position: relative !important;
-    z-index: 2 !important;
-    max-width: 1020px !important;
-    padding-top: 1.35rem !important;
+    max-width: 960px !important;
+    padding-top: 1.5rem !important;
     padding-bottom: 6.5rem !important;
 }
 
 [data-testid="stBottom"],
 [data-testid="stBottom"] > div,
 [data-testid="stBottomBlockContainer"] {
-    background: linear-gradient(to top, rgba(5, 8, 15, 0.98) 64%, rgba(5, 8, 15, 0) 100%) !important;
-    z-index: 5 !important;
+    background-color: #F4F1EA !important;
+    border-top: 1px solid #CFC8B9 !important;
 }
 
 [data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label,
 [data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] li {
-    color: #cbd5e1;
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stMarkdownContainer"] strong {
+    color: #181A1B !important;
+}
+
+[data-testid="stMarkdownContainer"] h1,
+[data-testid="stMarkdownContainer"] h2,
+[data-testid="stMarkdownContainer"] h3 {
+    color: #181A1B !important;
+    font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif !important;
 }
 
 code {
-    background-color: rgba(15, 23, 42, 0.85) !important;
-    color: #67e8f9 !important;
-    border: 1px solid rgba(56, 189, 248, 0.24) !important;
-    border-radius: 6px !important;
-    padding: 1px 6px !important;
-    font-family: 'JetBrains Mono', monospace !important;
+    background-color: #ECE7DC !important;
+    color: #1E3A5F !important;
+    border: 1px solid #D5CEC0 !important;
+    border-radius: 2px !important;
+    padding: 1px 5px !important;
+    font-family: 'IBM Plex Mono', Consolas, 'Courier New', monospace !important;
+    font-size: 0.85em !important;
 }
 
-.top-shell {
+.masthead {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
-    padding: 0.72rem 1rem;
-    margin-bottom: 0.85rem;
-    border-radius: 16px;
-    background: rgba(11, 17, 29, 0.68);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.35);
+    padding: 0.2rem 0 0.85rem 0;
 }
 
-.brand-group {
+.brand-lockup {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
 }
 
 .logo-mark {
@@ -224,248 +125,268 @@ code {
     justify-content: center;
     width: 36px;
     height: 36px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-    color: #031512;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.88rem;
+    border-radius: 3px;
+    background-color: #181A1B;
+    color: #F4F1EA;
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 0.9rem;
     font-weight: 700;
+    letter-spacing: 0.04em;
     flex-shrink: 0;
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.36);
 }
 
 .logo-mark-sm {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-    color: #031512;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.68rem;
+    width: 22px;
+    height: 22px;
+    border-radius: 2px;
+    background-color: #181A1B;
+    color: #F4F1EA;
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 0.62rem;
     font-weight: 700;
     flex-shrink: 0;
 }
 
 .brand-name {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.24rem;
+    font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+    font-size: 1.38rem;
     font-weight: 700;
-    color: #f8fafc;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
+    color: #181A1B;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
 }
 
-.brand-sub {
-    font-size: 0.72rem;
-    color: #64748b;
-    font-family: 'JetBrains Mono', monospace;
-    letter-spacing: 0.02em;
+.brand-meta {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: #5A5E63;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-top: 2px;
 }
 
-.doc-pill {
+.index-badge {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 13px;
-    border-radius: 999px;
-    background: rgba(6, 182, 212, 0.09);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    color: #bae6fd;
-    font-size: 0.76rem;
+    gap: 8px;
+    padding: 6px 11px;
+    background-color: #FAF8F4;
+    border: 1px solid #C9C2B4;
+    border-radius: 2px;
+    color: #2C3034;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.72rem;
     font-weight: 500;
-    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
     white-space: normal;
     word-break: normal;
     overflow-wrap: break-word;
 }
 
-.doc-pill-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
+.index-square {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    background-color: #1A5E3A;
     flex-shrink: 0;
 }
 
-.doc-pill-dot.idle {
-    background: #64748b;
-    box-shadow: none;
+.index-square.idle {
+    background-color: #8B8F94;
 }
 
-.shell-divider {
+.ledger-rule-double {
+    border-top: 2.5px solid #181A1B;
+    border-bottom: 1px solid #181A1B;
+    height: 6px;
+    margin: 0 0 0.9rem 0;
+}
+
+.ledger-rule-thin {
     border: none;
-    border-top: 1px solid rgba(148, 163, 184, 0.14);
-    margin: 0.75rem 0 1.2rem 0;
+    border-top: 1px solid #CFC8B9;
+    margin: 0.8rem 0 1.25rem 0;
 }
 
-.hero-wrap {
-    text-align: center;
-    margin-top: 1.85rem;
-    margin-bottom: 1.75rem;
+.dossier-head {
+    margin-top: 1.4rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid #CFC8B9;
 }
 
-.hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 14px;
-    margin-bottom: 0.95rem;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.34);
-    color: #6ee7b7;
-    font-family: 'JetBrains Mono', monospace;
+.dossier-kicker {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
     font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+    color: #5A5E63;
+    margin-bottom: 0.55rem;
 }
 
-.eyebrow-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
-    animation: statusPulse 2s ease-in-out infinite;
-}
-
-.welcome-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 3.1rem;
+.dossier-title {
+    font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+    font-size: 2.35rem;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+    color: #181A1B;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
     margin-bottom: 0.65rem;
-    background: linear-gradient(120deg, #f8fafc 0%, #bae6fd 48%, #6ee7b7 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
 }
 
-.welcome-sub {
-    font-size: 1rem;
-    color: #94a3b8;
-    max-width: 620px;
-    margin: 0 auto 1.15rem auto;
-    line-height: 1.65;
+.dossier-sub {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 0.98rem;
+    color: #44484D;
+    max-width: 680px;
+    line-height: 1.62;
+    margin-bottom: 1.15rem;
 }
 
-.chip-row {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
+.spec-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #CFC8B9;
+    padding-top: 0.8rem;
+    gap: 1rem;
 }
 
-.cap-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 11px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    color: #cbd5e1;
-    font-size: 0.74rem;
-    font-family: 'JetBrains Mono', monospace;
+.spec-item {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.71rem;
+    color: #3C4045;
+    line-height: 1.45;
+    border-left: 2px solid #181A1B;
+    padding-left: 0.65rem;
+}
+
+.spec-item strong {
+    display: block;
+    color: #181A1B;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+@media (max-width: 720px) {
+    .spec-strip {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+    }
+    .dossier-title {
+        font-size: 1.85rem;
+    }
 }
 
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(11, 17, 29, 0.74) !important;
-    border: 1px solid rgba(148, 163, 184, 0.18) !important;
-    border-radius: 18px !important;
-    padding: 1.2rem 1.35rem !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 46px rgba(0, 0, 0, 0.48) !important;
-    margin-bottom: 0.9rem !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #CEC7B8 !important;
+    border-radius: 3px !important;
+    padding: 1.15rem 1.35rem !important;
+    box-shadow: 0 1px 4px rgba(24, 26, 27, 0.05) !important;
+    margin-bottom: 0.95rem !important;
 }
 
 [data-testid="stFileUploader"] section {
-    background: rgba(6, 182, 212, 0.03) !important;
-    border: 1.5px dashed rgba(56, 189, 248, 0.36) !important;
-    border-radius: 14px !important;
-    transition: border-color 0.2s ease, background-color 0.2s ease !important;
+    background-color: #FAF8F4 !important;
+    border: 1.5px dashed #B8B0A0 !important;
+    border-radius: 2px !important;
+    transition: border-color 0.15s ease !important;
 }
 
 [data-testid="stFileUploader"] section:hover {
-    border-color: rgba(16, 185, 129, 0.65) !important;
-    background: rgba(16, 185, 129, 0.05) !important;
+    border-color: #181A1B !important;
 }
 
 [data-testid="stFileUploader"] section * {
-    color: #cbd5e1 !important;
+    color: #2C3034 !important;
 }
 
 [data-testid="stFileUploader"] section svg {
-    fill: #38bdf8 !important;
-    color: #38bdf8 !important;
+    fill: #181A1B !important;
+    color: #181A1B !important;
 }
 
 [data-testid="stFileUploader"] section button {
-    background: rgba(56, 189, 248, 0.12) !important;
-    color: #e0f2fe !important;
-    border: 1px solid rgba(56, 189, 248, 0.38) !important;
-    border-radius: 10px !important;
+    background-color: #FFFFFF !important;
+    color: #181A1B !important;
+    border: 1px solid #181A1B !important;
+    border-radius: 2px !important;
+    font-family: 'IBM Plex Mono', Consolas, monospace !important;
+    font-size: 0.78rem !important;
+    font-weight: 500 !important;
 }
 
 [data-testid="stFileUploader"] section button:hover {
-    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
-    color: #031512 !important;
-    border-color: transparent !important;
+    background-color: #181A1B !important;
+    color: #FAF8F4 !important;
 }
 
 [data-testid="stFileUploaderFile"] {
-    color: #e2e8f0 !important;
+    color: #181A1B !important;
+    background-color: #F4F1EA !important;
+    border: 1px solid #D5CEC0 !important;
+    border-radius: 2px !important;
+    padding: 4px 8px !important;
+}
+
+[data-testid="stFileUploaderFile"] *,
+[data-testid="stFileUploaderFile"] small {
+    color: #2C3034 !important;
 }
 
 [data-testid="stFileUploaderFile"] svg {
-    fill: #67e8f9 !important;
+    fill: #181A1B !important;
 }
 
 [data-testid="stTextArea"] textarea {
-    background: rgba(5, 8, 15, 0.85) !important;
-    color: #f1f5f9 !important;
-    caret-color: #22d3ee !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-radius: 12px !important;
+    background-color: #FAF8F4 !important;
+    color: #181A1B !important;
+    caret-color: #181A1B !important;
+    border: 1px solid #C5BEB0 !important;
+    border-radius: 2px !important;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif !important;
 }
 
 [data-testid="stTextArea"] textarea::placeholder {
-    color: #64748b !important;
+    color: #777B80 !important;
 }
 
 [data-testid="stTextArea"] textarea:focus {
-    border-color: #10b981 !important;
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45) !important;
+    background-color: #FFFFFF !important;
+    border-color: #181A1B !important;
+    box-shadow: 0 0 0 1px #181A1B !important;
 }
 
 .stButton button,
 [data-testid="stPopover"] button,
 [data-testid="stDownloadButton"] button {
     width: 100% !important;
-    min-height: 44px !important;
+    min-height: 40px !important;
     height: auto !important;
-    background: rgba(15, 23, 42, 0.78) !important;
-    color: #e2e8f0 !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-radius: 12px !important;
-    padding: 0.62rem 1rem !important;
-    font-size: 0.85rem !important;
+    background-color: #FAF8F4 !important;
+    color: #181A1B !important;
+    border: 1px solid #B8B0A0 !important;
+    border-radius: 2px !important;
+    padding: 0.52rem 0.9rem !important;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif !important;
+    font-size: 0.84rem !important;
     font-weight: 500 !important;
     text-align: center !important;
-    line-height: 1.4 !important;
+    line-height: 1.38 !important;
     white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: break-word !important;
     overflow: visible !important;
     text-overflow: clip !important;
-    backdrop-filter: blur(8px) !important;
-    transition: all 0.2s ease !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
 }
 
 .stButton button p,
@@ -483,239 +404,283 @@ code {
 .stButton button:hover,
 [data-testid="stPopover"] button:hover,
 [data-testid="stDownloadButton"] button:hover {
-    background: rgba(6, 182, 212, 0.14) !important;
-    border-color: rgba(56, 189, 248, 0.58) !important;
-    color: #f8fafc !important;
-    box-shadow: 0 0 22px rgba(6, 182, 212, 0.2) !important;
-    transform: translateY(-1px);
+    background-color: #181A1B !important;
+    border-color: #181A1B !important;
+    color: #FAF8F4 !important;
 }
 
 .stButton button[kind="primary"],
 .stButton button[data-testid="stBaseButton-primary"],
 .stButton button[data-testid="baseButton-primary"] {
-    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
-    border: 1px solid rgba(110, 231, 183, 0.45) !important;
-    color: #031512 !important;
+    background-color: #181A1B !important;
+    border: 1px solid #181A1B !important;
+    color: #FAF8F4 !important;
     font-weight: 600 !important;
-    box-shadow: 0 8px 26px rgba(16, 185, 129, 0.28) !important;
 }
 
 .stButton button[kind="primary"]:hover,
 .stButton button[data-testid="stBaseButton-primary"]:hover,
 .stButton button[data-testid="baseButton-primary"]:hover {
-    background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%) !important;
-    color: #020e0c !important;
-    box-shadow: 0 10px 30px rgba(6, 182, 212, 0.36) !important;
+    background-color: #1E3A5F !important;
+    border-color: #1E3A5F !important;
+    color: #FFFFFF !important;
 }
 
 [data-testid="stPopoverBody"],
 [data-baseweb="popover"] > div {
-    background-color: #0b111e !important;
-    color: #f1f5f9 !important;
-    border: 1px solid rgba(56, 189, 248, 0.28) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.85) !important;
+    background-color: #FFFFFF !important;
+    color: #181A1B !important;
+    border: 1px solid #181A1B !important;
+    border-radius: 3px !important;
+    box-shadow: 0 12px 32px rgba(24, 26, 27, 0.16) !important;
 }
 
 [data-testid="stPopoverBody"] img {
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    border-radius: 10px;
-    background: #ffffff;
-    padding: 4px;
+    border: 1px solid #D5CEC0;
+    border-radius: 2px;
+    background-color: #FFFFFF;
 }
 
 div[data-testid="stMetricLabel"] p {
-    color: #94a3b8 !important;
+    color: #5A5E63 !important;
+    font-family: 'IBM Plex Mono', Consolas, monospace !important;
+    font-size: 0.72rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
 }
 
 div[data-testid="stMetricValue"] {
-    color: #f8fafc !important;
-    font-family: 'JetBrains Mono', monospace !important;
+    color: #181A1B !important;
+    font-family: 'Libre Baskerville', Georgia, serif !important;
+    font-size: 1.55rem !important;
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
 }
 
 [data-testid="stAlert"] {
-    background: rgba(15, 23, 42, 0.78) !important;
-    color: #f1f5f9 !important;
-    border: 1px solid rgba(148, 163, 184, 0.24) !important;
-    border-left: 3px solid #38bdf8 !important;
-    border-radius: 12px !important;
-    backdrop-filter: blur(10px) !important;
+    background-color: #FAF8F4 !important;
+    color: #181A1B !important;
+    border: 1px solid #CEC7B8 !important;
+    border-left: 3px solid #1E3A5F !important;
+    border-radius: 2px !important;
 }
 
-[data-testid="stAlert"] * {
-    color: #f1f5f9 !important;
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] li,
+[data-testid="stAlert"] strong {
+    color: #181A1B !important;
+}
+
+[data-testid="stAlert"] svg {
+    fill: #1E3A5F !important;
 }
 
 .user-msg-row {
     display: flex;
     justify-content: flex-end;
-    margin: 0.85rem 0 0.65rem 0;
+    margin: 1rem 0 0.7rem 0;
 }
 
-.user-msg-bubble {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.16) 100%);
-    color: #f8fafc;
-    border: 1px solid rgba(56, 189, 248, 0.34);
-    padding: 0.85rem 1.25rem;
-    border-radius: 18px 18px 4px 18px;
+.user-msg-slip {
+    background-color: #EBE6DB;
+    border: 1px solid #CFC8B9;
+    border-left: 3px solid #1E3A5F;
+    border-radius: 2px;
+    padding: 0.72rem 1.05rem;
     max-width: 82%;
-    font-size: 0.95rem;
-    line-height: 1.58;
     word-break: normal;
     overflow-wrap: break-word;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
-.assistant-head {
+.slip-label {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #5A5E63;
+    margin-bottom: 4px;
+}
+
+.slip-text {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #181A1B;
+}
+
+.record-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 0.7rem;
-    padding-bottom: 0.58rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    gap: 12px;
+    padding-bottom: 0.68rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid #DED8CA;
     flex-wrap: wrap;
 }
 
-.assistant-brand {
+.record-identity {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
 }
 
-.assistant-name {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.94rem;
+.record-title {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.78rem;
     font-weight: 600;
-    color: #f8fafc;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #181A1B;
 }
 
-.status-badge {
+.record-time {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.72rem;
+    color: #666B70;
+}
+
+.verdict-stamp {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.73rem;
+    padding: 4px 11px;
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.72rem;
     font-weight: 600;
-    font-family: 'JetBrains Mono', monospace;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     white-space: normal;
 }
 
-.status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    display: inline-block;
-    flex-shrink: 0;
+.vs-supported {
+    color: #1A5E3A;
+    background-color: #EDF6F0;
+    border: 1.5px solid #1A5E3A;
+    box-shadow: inset 0 0 0 1px rgba(26, 94, 58, 0.25);
 }
 
-.sb-supported {
-    background: rgba(16, 185, 129, 0.14);
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.48);
-}
-.sb-supported .status-dot {
-    background: #10b981;
-    box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
+.vs-contradicted {
+    color: #8E1B1B;
+    background-color: #FBEEEE;
+    border: 1.5px solid #8E1B1B;
+    box-shadow: inset 0 0 0 1px rgba(142, 27, 27, 0.25);
 }
 
-.sb-contradicted {
-    background: rgba(244, 63, 94, 0.16);
-    color: #fda4af;
-    border: 1px solid rgba(244, 63, 94, 0.55);
-}
-.sb-contradicted .status-dot {
-    background: #f43f5e;
-    box-shadow: 0 0 8px rgba(244, 63, 94, 0.9);
-    animation: statusPulse 1.3s ease-in-out infinite;
+.vs-partial {
+    color: #8A5300;
+    background-color: #FDF5E6;
+    border: 1.5px solid #8A5300;
+    box-shadow: inset 0 0 0 1px rgba(138, 83, 0, 0.22);
 }
 
-.sb-partial {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fcd34d;
-    border: 1px solid rgba(245, 158, 11, 0.5);
-}
-.sb-partial .status-dot {
-    background: #f59e0b;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+.vs-insufficient {
+    color: #464B50;
+    background-color: #F0EDE6;
+    border: 1.5px solid #6E7378;
+    box-shadow: inset 0 0 0 1px rgba(110, 115, 120, 0.22);
 }
 
-.sb-insufficient {
-    background: rgba(148, 163, 184, 0.12);
-    color: #cbd5e1;
-    border: 1px solid rgba(148, 163, 184, 0.3);
-}
-.sb-insufficient .status-dot {
-    background: #94a3b8;
-}
-
-.main-answer {
+.finding-body {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
     font-size: 0.97rem;
     line-height: 1.72;
-    color: #f1f5f9;
-    margin-bottom: 0.65rem;
+    color: #181A1B;
+    margin-bottom: 0.72rem;
     word-break: normal;
     overflow-wrap: break-word;
 }
 
-.detail-list {
-    margin: 0.35rem 0 0.78rem 0;
-    padding-left: 1.25rem;
-    color: #cbd5e1;
-    font-size: 0.93rem;
-    line-height: 1.66;
+.section-micro {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #5A5E63;
+    margin: 0.7rem 0 0.35rem 0;
+}
+
+.evidence-list {
+    margin: 0.2rem 0 0.75rem 0;
+    padding-left: 1.2rem;
+    color: #2C3034;
+    font-size: 0.92rem;
+    line-height: 1.65;
     word-break: normal;
     overflow-wrap: break-word;
 }
 
-.detail-list li {
-    margin-bottom: 0.44rem;
+.evidence-list li {
+    margin-bottom: 0.45rem;
 }
 
-.cite-row {
-    margin-top: 0.35rem;
-    margin-bottom: 0.62rem;
+.flag-box {
+    background-color: #FCF2F2;
+    border: 1px solid #E2BDBD;
+    border-left: 3px solid #8E1B1B;
+    border-radius: 2px;
+    padding: 0.6rem 0.85rem;
+    margin: 0.5rem 0;
+    color: #5E1414;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 
-.cite-tag {
+.flag-prefix {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8E1B1B;
+    margin-right: 6px;
+}
+
+.exhibit-row {
+    margin: 0.25rem 0 0.7rem 0;
+}
+
+.exhibit-tag {
     display: inline-block;
-    background: rgba(6, 182, 212, 0.1);
-    color: #67e8f9;
-    border: 1px solid rgba(56, 189, 248, 0.32);
-    border-radius: 7px;
-    padding: 3px 10px;
-    font-size: 0.74rem;
+    background-color: #F2F5F8;
+    color: #1E3A5F;
+    border: 1px solid #B6C2CE;
+    border-radius: 2px;
+    padding: 3px 8px;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-size: 0.73rem;
     font-weight: 500;
     margin-right: 6px;
     margin-top: 5px;
-    font-family: 'JetBrains Mono', monospace;
     white-space: normal;
     word-break: break-word;
 }
 
 [data-testid="stExpander"] details {
-    background: rgba(5, 8, 15, 0.65) !important;
-    border: 1px solid rgba(148, 163, 184, 0.18) !important;
-    border-radius: 11px !important;
+    background-color: #FAF8F4 !important;
+    border: 1px solid #D5CEC0 !important;
+    border-radius: 2px !important;
 }
 
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary p {
-    color: #cbd5e1 !important;
-    font-size: 0.85rem !important;
+    color: #181A1B !important;
+    font-family: 'IBM Plex Mono', Consolas, monospace !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
 }
 
 [data-testid="stExpander"] summary svg {
-    fill: #38bdf8 !important;
+    fill: #181A1B !important;
 }
 
 div[data-testid="stExpander"] code {
@@ -724,47 +689,45 @@ div[data-testid="stExpander"] code {
 }
 
 [data-testid="stChatInput"] {
-    max-width: 1020px !important;
+    max-width: 960px !important;
     margin: 0 auto !important;
 }
 
 [data-testid="stChatInput"] > div {
-    background: rgba(11, 17, 29, 0.92) !important;
-    border: 1px solid rgba(56, 189, 248, 0.3) !important;
-    border-radius: 26px !important;
-    padding: 4px 10px !important;
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(16, 185, 129, 0.08) !important;
-    backdrop-filter: blur(14px) !important;
+    background-color: #FFFFFF !important;
+    border: 1.5px solid #181A1B !important;
+    border-radius: 3px !important;
+    padding: 3px 6px !important;
+    box-shadow: 0 2px 8px rgba(24, 26, 27, 0.06) !important;
 }
 
 [data-testid="stChatInput"] textarea {
-    color: #f8fafc !important;
-    caret-color: #22d3ee !important;
-    font-size: 0.95rem !important;
+    background-color: transparent !important;
+    color: #181A1B !important;
+    caret-color: #181A1B !important;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif !important;
+    font-size: 0.94rem !important;
 }
 
 [data-testid="stChatInput"] textarea::placeholder {
-    color: #64748b !important;
+    color: #777B80 !important;
 }
 
 [data-testid="stChatInputSubmitButton"] {
-    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
-    color: #031512 !important;
-    border-radius: 50% !important;
+    background-color: #181A1B !important;
+    color: #FAF8F4 !important;
+    border-radius: 2px !important;
+}
+
+[data-testid="stChatInputSubmitButton"]:hover {
+    background-color: #1E3A5F !important;
 }
 
 [data-testid="stChatInputSubmitButton"] svg {
-    fill: #031512 !important;
+    fill: #FAF8F4 !important;
+    stroke: #FAF8F4 !important;
 }
 </style>
-
-<div class="fx-bg" aria-hidden="true">
-<div class="fx-orb-a"></div>
-<div class="fx-orb-b"></div>
-<div class="fx-dots"></div>
-<div class="fx-beam"></div>
-<div class="fx-vignette"></div>
-</div>
 """,
     unsafe_allow_html=True,
 )
@@ -943,23 +906,24 @@ if st.session_state.use_default_corpus:
             str(BASE_DIR / "data" / "corpus")
         )
     active_chunks = st.session_state.default_chunks_cache
-    active_label = f"Sample Research Corpus ({len(active_chunks)} chunks)"
+    active_label = f"INDEX: Sample Research Corpus ({len(active_chunks)} chunks)"
 else:
     active_chunks = st.session_state.doc_chunks
     active_label = (
-        f"{st.session_state.doc_title} ({len(active_chunks)} chunks)"
+        f"INDEX: {st.session_state.doc_title} ({len(active_chunks)} chunks)"
         if active_chunks
-        else "No document loaded"
+        else "INDEX: No source loaded"
     )
 
-dot_cls = "doc-pill-dot" if active_chunks else "doc-pill-dot idle"
+sq_cls = "index-square" if active_chunks else "index-square idle"
 st.markdown(
-    f'<div class="top-shell">'
-    f'<div class="brand-group">{LOGO_HTML_LG}'
+    f'<div class="masthead">'
+    f'<div class="brand-lockup">{LOGO_HTML_LG}'
     f'<div><div class="brand-name">EvidenceVerify</div>'
-    f'<div class="brand-sub">LOCAL &middot; API-FREE ENGINE</div></div></div>'
-    f'<span class="doc-pill"><span class="{dot_cls}"></span>{html.escape(active_label)}</span>'
-    f'</div>',
+    f'<div class="brand-meta">Document Verification &amp; Claim Audit</div></div></div>'
+    f'<span class="index-badge"><span class="{sq_cls}"></span>{html.escape(active_label)}</span>'
+    f'</div>'
+    f'<div class="ledger-rule-double"></div>',
     unsafe_allow_html=True,
 )
 
@@ -1044,35 +1008,36 @@ for col, item in zip(nav_cols, nav_items):
                 st.session_state.use_default_corpus = False
                 st.rerun()
 
-st.markdown('<hr class="shell-divider">', unsafe_allow_html=True)
+st.markdown('<hr class="ledger-rule-thin">', unsafe_allow_html=True)
 
 
-def render_assistant_reply(msg: Dict[str, Any]):
+def render_assistant_reply(msg: Dict[str, Any], record_no: int):
     status = msg["overall_status"]
-    badge_cls = "sb-insufficient"
-    badge_text = "Insufficient Evidence"
+    stamp_cls = "vs-insufficient"
+    stamp_text = "Insufficient Evidence"
     if status == "FULLY_SUPPORTED":
-        badge_cls = "sb-supported"
-        badge_text = "Verified from Document"
+        stamp_cls = "vs-supported"
+        stamp_text = "Verified"
     elif status == "CONTAINS_CONTRADICTIONS":
-        badge_cls = "sb-contradicted"
-        badge_text = "Contradiction Detected"
+        stamp_cls = "vs-contradicted"
+        stamp_text = "Contradiction"
     elif status == "PARTIALLY_SUPPORTED":
-        badge_cls = "sb-partial"
-        badge_text = "Partially Supported"
+        stamp_cls = "vs-partial"
+        stamp_text = "Partial Support"
 
     with st.container(border=True):
         st.markdown(
-            f'<div class="assistant-head">'
-            f'<span class="assistant-brand">{LOGO_HTML_SM}'
-            f'<span class="assistant-name">EvidenceVerify</span></span>'
-            f'<span class="status-badge {badge_cls}"><span class="status-dot"></span>{badge_text} &bull; {msg["latency_ms"]} ms</span>'
-            f"</div>",
+            f'<div class="record-head">'
+            f'<span class="record-identity">{LOGO_HTML_SM}'
+            f'<span class="record-title">Verification Record #{record_no:02d}</span>'
+            f'<span class="record-time">&middot; {msg["latency_ms"]} ms</span></span>'
+            f'<span class="verdict-stamp {stamp_cls}">{stamp_text}</span>'
+            f'</div>',
             unsafe_allow_html=True,
         )
 
         st.markdown(
-            f'<div class="main-answer">{html.escape(msg["answer_body"])}</div>',
+            f'<div class="finding-body">{html.escape(msg["answer_body"])}</div>',
             unsafe_allow_html=True,
         )
 
@@ -1080,20 +1045,31 @@ def render_assistant_reply(msg: Dict[str, Any]):
             items_html = "".join(
                 f"<li>{html.escape(pt)}</li>" for pt in msg["supporting_points"]
             )
-            st.markdown(f'<ul class="detail-list">{items_html}</ul>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="section-micro">Corroborating Passages</div>'
+                f'<ul class="evidence-list">{items_html}</ul>',
+                unsafe_allow_html=True,
+            )
 
         for flag in msg.get("flags", []):
-            st.warning(flag)
+            st.markdown(
+                f'<div class="flag-box"><span class="flag-prefix">Audit Flag</span>{html.escape(flag)}</div>',
+                unsafe_allow_html=True,
+            )
 
         if msg.get("all_citations"):
             tags_html = "".join(
-                f'<span class="cite-tag">{html.escape(c)}</span>'
+                f'<span class="exhibit-tag">{html.escape(c)}</span>'
                 for c in msg["all_citations"]
             )
-            st.markdown(f'<div class="cite-row">{tags_html}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="section-micro">Exhibits &amp; Citations</div>'
+                f'<div class="exhibit-row">{tags_html}</div>',
+                unsafe_allow_html=True,
+            )
 
         if msg.get("trace"):
-            with st.expander("Verification Trace & Logic Rules"):
+            with st.expander("Audit Trace & Logic Rules"):
                 for idx, t in enumerate(msg["trace"], start=1):
                     st.markdown(
                         f"**Sub-Query {idx}:** `{_safe_code(t['query'])}`  \n"
@@ -1107,14 +1083,14 @@ def render_assistant_reply(msg: Dict[str, Any]):
 if not st.session_state.messages:
     st.markdown(
         """
-<div class="hero-wrap">
-<div class="hero-eyebrow"><span class="eyebrow-dot"></span>Evidence-Grounded Verification</div>
-<div class="welcome-title">EvidenceVerify</div>
-<div class="welcome-sub">Upload any PDF or paste reference text to cross-check claims, retrieve cited passages, and catch contradictions with zero external LLM calls.</div>
-<div class="chip-row">
-<span class="cap-chip">PEAS Agent</span>
-<span class="cap-chip">FAISS Heuristic Search</span>
-<span class="cap-chip">Deterministic Logic Rules</span>
+<div class="dossier-head">
+<div class="dossier-kicker">Case Intake &middot; Offline Verification Workspace</div>
+<div class="dossier-title">Evidence-grounded claim verification.</div>
+<div class="dossier-sub">Load source PDFs or paste reference material below. Every query is decomposed, cross-checked against indexed passages, and ruled against source reliability with exact exhibit citations.</div>
+<div class="spec-strip">
+<div class="spec-item"><strong>01 &middot; PEAS Agent</strong>Decomposes compound claims and tracks evidence state</div>
+<div class="spec-item"><strong>02 &middot; Heuristic Search</strong>FAISS vector match, keyword overlap &amp; source weight</div>
+<div class="spec-item"><strong>03 &middot; Logic Rules</strong>Precedence checks, contradictions &amp; abstention thresholds</div>
 </div>
 </div>
 """,
@@ -1201,9 +1177,9 @@ if not st.session_state.messages:
     else:
         kws = extract_top_keywords(active_chunks, top_n=6)
         ready_label = st.session_state.doc_title or "Sample Research Corpus"
-        kw_text = f" Key topics: `{', '.join(kws)}`" if kws else ""
+        kw_text = f" Key terms: `{', '.join(kws)}`" if kws else ""
         st.info(
-            f"**Document Ready:** **{ready_label}** — indexed **{len(active_chunks)} chunks**.{kw_text}"
+            f"**Source Indexed:** **{ready_label}** — **{len(active_chunks)} chunks** ready for audit.{kw_text}"
         )
 
         starter_qs = (
@@ -1223,16 +1199,22 @@ if not st.session_state.messages:
                 st.rerun()
 
 else:
+    record_counter = 0
     for msg in st.session_state.messages:
         if msg["role"] == "user":
             st.markdown(
-                f'<div class="user-msg-row"><div class="user-msg-bubble">{html.escape(msg["content"])}</div></div>',
+                f'<div class="user-msg-row">'
+                f'<div class="user-msg-slip">'
+                f'<div class="slip-label">Submitted Claim / Inquiry</div>'
+                f'<div class="slip-text">{html.escape(msg["content"])}</div>'
+                f'</div></div>',
                 unsafe_allow_html=True,
             )
         else:
-            render_assistant_reply(msg)
+            record_counter += 1
+            render_assistant_reply(msg, record_counter)
 
-typed_prompt = st.chat_input("Ask any question or enter a claim to verify...")
+typed_prompt = st.chat_input("Enter a research question or factual claim to verify...")
 user_prompt = typed_prompt or st.session_state.pop("queued_prompt", None)
 
 if user_prompt:

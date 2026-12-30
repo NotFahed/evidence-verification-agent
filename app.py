@@ -26,12 +26,12 @@ LOGO_SVG_URI = (
     else ""
 )
 LOGO_HTML_LG = (
-    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:34px;height:34px;border-radius:9px;display:inline-block;flex-shrink:0;filter:grayscale(100%) contrast(130%);border:1px solid rgba(255,255,255,0.28);" />'
+    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:36px;height:36px;border-radius:10px;display:inline-block;flex-shrink:0;border:1px solid rgba(56,189,248,0.42);box-shadow:0 0 18px rgba(16,185,129,0.28);" />'
     if LOGO_SVG_URI
     else '<span class="logo-mark">EV</span>'
 )
 LOGO_HTML_SM = (
-    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:24px;height:24px;border-radius:6px;display:inline-block;flex-shrink:0;filter:grayscale(100%) contrast(130%);border:1px solid rgba(255,255,255,0.24);" />'
+    f'<img src="{LOGO_SVG_URI}" alt="EV" style="width:26px;height:26px;border-radius:7px;display:inline-block;flex-shrink:0;border:1px solid rgba(56,189,248,0.36);" />'
     if LOGO_SVG_URI
     else '<span class="logo-mark-sm">EV</span>'
 )
@@ -46,106 +46,44 @@ st.set_page_config(
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 #MainMenu, footer, header, [data-testid="stSidebar"], [data-testid="collapsedControl"] {
     display: none !important;
 }
 
-/* ===== Keyframe Animations (Noir / Suspicious Background) ===== */
-@keyframes fogDrift {
-    0% {
-        transform: translate3d(-4%, -3%, 0) scale(1);
-        opacity: 0.72;
-    }
-    50% {
-        transform: translate3d(4%, 4%, 0) scale(1.08);
-        opacity: 0.95;
-    }
-    100% {
-        transform: translate3d(-4%, -3%, 0) scale(1);
-        opacity: 0.72;
-    }
+@keyframes auroraDriftA {
+    0% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.78; }
+    50% { transform: translate3d(6%, 5%, 0) scale(1.12); opacity: 1; }
+    100% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.78; }
 }
 
-@keyframes radarSpin {
-    from {
-        transform: translate(-50%, -50%) rotate(0deg);
-    }
-    to {
-        transform: translate(-50%, -50%) rotate(360deg);
-    }
+@keyframes auroraDriftB {
+    0% { transform: translate3d(3%, 4%, 0) scale(1.04); opacity: 0.72; }
+    50% { transform: translate3d(-5%, -4%, 0) scale(1.14); opacity: 0.96; }
+    100% { transform: translate3d(3%, 4%, 0) scale(1.04); opacity: 0.72; }
 }
 
-@keyframes scanlineSweep {
-    0% {
-        transform: translateY(-10vh);
-        opacity: 0;
-    }
-    10% {
-        opacity: 0.85;
-    }
-    90% {
-        opacity: 0.55;
-    }
-    100% {
-        transform: translateY(110vh);
-        opacity: 0;
-    }
+@keyframes gridFloat {
+    0% { background-position: 0 0; }
+    100% { background-position: 56px 56px; }
 }
 
-@keyframes gridScroll {
-    0% {
-        background-position: 0 0;
-    }
-    100% {
-        background-position: 48px 48px;
-    }
+@keyframes beamSweep {
+    0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+    18% { opacity: 0.35; }
+    55% { opacity: 0.16; }
+    100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
 }
 
-@keyframes grainShift {
-    0%, 100% { transform: translate(0, 0); }
-    20% { transform: translate(-1.5%, 1%); }
-    40% { transform: translate(1%, -1.5%); }
-    60% { transform: translate(-1%, -1%); }
-    80% { transform: translate(1.5%, 1.2%); }
+@keyframes statusPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.42); opacity: 0.48; }
 }
 
-@keyframes vignettePulse {
-    0%, 100% {
-        opacity: 0.82;
-    }
-    50% {
-        opacity: 0.98;
-    }
-}
-
-@keyframes titleFlicker {
-    0%, 18%, 22%, 62%, 64%, 100% {
-        opacity: 1;
-        text-shadow: 0 0 22px rgba(255, 255, 255, 0.18);
-    }
-    20%, 63% {
-        opacity: 0.72;
-        text-shadow: 0 0 4px rgba(255, 255, 255, 0.05);
-    }
-}
-
-@keyframes pulseDot {
-    0%, 100% {
-        transform: scale(1);
-        opacity: 1;
-    }
-    50% {
-        transform: scale(1.45);
-        opacity: 0.45;
-    }
-}
-
-/* ===== Base Canvas ===== */
 html, body, .stApp {
-    background-color: #030303 !important;
-    color: #f5f5f5 !important;
+    background-color: #05080f !important;
+    color: #e2e8f0 !important;
     font-family: 'Inter', sans-serif !important;
 }
 
@@ -155,7 +93,7 @@ html, body, .stApp {
     background: transparent !important;
 }
 
-[data-testid="stElementContainer"]:has(.noir-bg) {
+[data-testid="stElementContainer"]:has(.fx-bg) {
     height: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
@@ -163,305 +101,359 @@ html, body, .stApp {
     overflow: visible !important;
 }
 
-/* ===== Animated Noir Layers ===== */
-.noir-bg {
+.fx-bg {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    background: #030303;
+    background: radial-gradient(circle at 50% 0%, #0b1424 0%, #05080f 60%, #03050a 100%);
 }
 
-.noir-fog {
+.fx-orb-a {
     position: absolute;
-    inset: -15%;
-    background:
-        radial-gradient(circle at 20% 28%, rgba(255, 255, 255, 0.13) 0%, transparent 42%),
-        radial-gradient(circle at 78% 72%, rgba(212, 212, 212, 0.11) 0%, transparent 46%),
-        radial-gradient(circle at 52% 48%, rgba(163, 163, 163, 0.07) 0%, transparent 55%);
-    filter: blur(28px);
-    animation: fogDrift 16s ease-in-out infinite;
-}
-
-.noir-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.95) 0%, transparent 78%);
-    -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.95) 0%, transparent 78%);
-    animation: gridScroll 18s linear infinite;
-}
-
-.noir-radar {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 135vmax;
-    height: 135vmax;
+    top: -18%;
+    left: -10%;
+    width: 58vmax;
+    height: 58vmax;
     border-radius: 50%;
-    background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        transparent 305deg,
-        rgba(255, 255, 255, 0.03) 330deg,
-        rgba(255, 255, 255, 0.13) 357deg,
-        transparent 360deg
-    );
-    animation: radarSpin 14s linear infinite;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.06) 42%, transparent 70%);
+    filter: blur(55px);
+    animation: auroraDriftA 18s ease-in-out infinite;
 }
 
-.noir-scanline {
+.fx-orb-b {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 2px;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.28) 25%,
-        rgba(255, 255, 255, 0.58) 50%,
-        rgba(255, 255, 255, 0.28) 75%,
-        transparent 100%
-    );
-    box-shadow: 0 0 26px 4px rgba(255, 255, 255, 0.18);
-    animation: scanlineSweep 7.5s linear infinite;
+    bottom: -22%;
+    right: -12%;
+    width: 62vmax;
+    height: 62vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.20) 0%, rgba(99, 102, 241, 0.12) 45%, transparent 72%);
+    filter: blur(60px);
+    animation: auroraDriftB 21s ease-in-out infinite;
 }
 
-.noir-grain {
-    position: absolute;
-    inset: -10%;
-    opacity: 0.14;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-    animation: grainShift 0.9s steps(3) infinite;
-}
-
-.noir-vignette {
+.fx-dots {
     position: absolute;
     inset: 0;
-    background: radial-gradient(
-        ellipse at center,
-        transparent 38%,
-        rgba(0, 0, 0, 0.68) 78%,
-        rgba(0, 0, 0, 0.95) 100%
-    );
-    animation: vignettePulse 6s ease-in-out infinite;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9) 0%, transparent 76%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9) 0%, transparent 76%);
+    animation: gridFloat 26s linear infinite;
+}
+
+.fx-beam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28%;
+    background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.09) 50%, transparent 100%);
+    animation: beamSweep 11s ease-in-out infinite;
+}
+
+.fx-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 42%, rgba(3, 5, 10, 0.58) 82%, rgba(3, 5, 10, 0.92) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .noir-fog, .noir-grid, .noir-radar, .noir-scanline, .noir-grain, .noir-vignette,
-    .welcome-title, .status-dot {
+    .fx-orb-a, .fx-orb-b, .fx-dots, .fx-beam, .eyebrow-dot, .status-dot {
         animation: none !important;
     }
 }
 
-/* ===== Layout Container ===== */
 .block-container,
 [data-testid="stMainBlockContainer"] {
     position: relative !important;
     z-index: 2 !important;
-    max-width: 980px !important;
-    padding-top: 1.25rem !important;
+    max-width: 1020px !important;
+    padding-top: 1.35rem !important;
     padding-bottom: 6.5rem !important;
 }
 
 [data-testid="stBottom"],
 [data-testid="stBottom"] > div,
 [data-testid="stBottomBlockContainer"] {
-    background: linear-gradient(to top, rgba(3, 3, 3, 0.98) 65%, rgba(3, 3, 3, 0) 100%) !important;
+    background: linear-gradient(to top, rgba(5, 8, 15, 0.98) 64%, rgba(5, 8, 15, 0) 100%) !important;
     z-index: 5 !important;
 }
 
-/* ===== Typography & Labels ===== */
 [data-testid="stWidgetLabel"] p,
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
-    color: #e5e5e5;
+    color: #cbd5e1;
 }
 
 code {
-    background-color: rgba(255, 255, 255, 0.09) !important;
-    color: #f5f5f5 !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 5px !important;
-    padding: 1px 5px !important;
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    color: #67e8f9 !important;
+    border: 1px solid rgba(56, 189, 248, 0.24) !important;
+    border-radius: 6px !important;
+    padding: 1px 6px !important;
     font-family: 'JetBrains Mono', monospace !important;
 }
 
-/* ===== Brand Bar ===== */
-.brand-bar {
+.top-shell {
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 0.75rem;
+    padding: 0.72rem 1rem;
+    margin-bottom: 0.85rem;
+    border-radius: 16px;
+    background: rgba(11, 17, 29, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.brand-group {
+    display: flex;
+    align-items: center;
+    gap: 11px;
 }
 
 .logo-mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #ffffff 0%, #9ca3af 100%);
-    color: #050505;
-    font-size: 0.85rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    color: #031512;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
     flex-shrink: 0;
-    box-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.36);
 }
 
 .logo-mark-sm {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #ffffff 0%, #9ca3af 100%);
-    color: #050505;
-    font-size: 0.65rem;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    color: #031512;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
     flex-shrink: 0;
 }
 
 .brand-name {
-    font-size: 1.25rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.24rem;
     font-weight: 700;
-    color: #ffffff;
-    letter-spacing: -0.015em;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.brand-sub {
+    font-size: 0.72rem;
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
 }
 
 .doc-pill {
     display: inline-flex;
     align-items: center;
-    padding: 4px 12px;
+    gap: 7px;
+    padding: 5px 13px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #d4d4d4;
-    font-size: 0.78rem;
+    background: rgba(6, 182, 212, 0.09);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #bae6fd;
+    font-size: 0.76rem;
     font-weight: 500;
     font-family: 'JetBrains Mono', monospace;
     white-space: normal;
     word-break: normal;
     overflow-wrap: break-word;
-    backdrop-filter: blur(8px);
 }
 
-.noir-divider {
+.doc-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
+    flex-shrink: 0;
+}
+
+.doc-pill-dot.idle {
+    background: #64748b;
+    box-shadow: none;
+}
+
+.shell-divider {
     border: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    margin: 0.7rem 0 1.1rem 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    margin: 0.75rem 0 1.2rem 0;
 }
 
-/* ===== Welcome Section ===== */
-.welcome-header {
+.hero-wrap {
     text-align: center;
-    margin-top: 2.2rem;
-    margin-bottom: 1.8rem;
+    margin-top: 1.85rem;
+    margin-bottom: 1.75rem;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    margin-bottom: 0.95rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.34);
+    color: #6ee7b7;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+    animation: statusPulse 2s ease-in-out infinite;
 }
 
 .welcome-title {
-    font-size: 2.75rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 3.1rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    color: #ffffff;
-    margin-bottom: 0.45rem;
-    animation: titleFlicker 7s infinite;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    margin-bottom: 0.65rem;
+    background: linear-gradient(120deg, #f8fafc 0%, #bae6fd 48%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .welcome-sub {
-    font-size: 0.99rem;
-    color: #a3a3a3;
-    max-width: 640px;
-    margin: 0 auto;
-    line-height: 1.6;
+    font-size: 1rem;
+    color: #94a3b8;
+    max-width: 620px;
+    margin: 0 auto 1.15rem auto;
+    line-height: 1.65;
 }
 
-/* ===== Smoked Glass Card ===== */
+.chip-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cap-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #cbd5e1;
+    font-size: 0.74rem;
+    font-family: 'JetBrains Mono', monospace;
+}
+
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: rgba(12, 12, 12, 0.78) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    border-radius: 16px !important;
-    padding: 1.15rem 1.35rem !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75) !important;
+    background: rgba(11, 17, 29, 0.74) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-radius: 18px !important;
+    padding: 1.2rem 1.35rem !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 46px rgba(0, 0, 0, 0.48) !important;
+    margin-bottom: 0.9rem !important;
 }
 
-/* ===== File Uploader ===== */
 [data-testid="stFileUploader"] section {
-    background-color: rgba(255, 255, 255, 0.03) !important;
-    border: 1.5px dashed rgba(255, 255, 255, 0.32) !important;
-    border-radius: 12px !important;
+    background: rgba(6, 182, 212, 0.03) !important;
+    border: 1.5px dashed rgba(56, 189, 248, 0.36) !important;
+    border-radius: 14px !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+[data-testid="stFileUploader"] section:hover {
+    border-color: rgba(16, 185, 129, 0.65) !important;
+    background: rgba(16, 185, 129, 0.05) !important;
 }
 
 [data-testid="stFileUploader"] section * {
-    color: #d4d4d4 !important;
+    color: #cbd5e1 !important;
 }
 
 [data-testid="stFileUploader"] section svg {
-    fill: #ffffff !important;
-    color: #ffffff !important;
+    fill: #38bdf8 !important;
+    color: #38bdf8 !important;
 }
 
 [data-testid="stFileUploader"] section button {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    color: #e0f2fe !important;
+    border: 1px solid rgba(56, 189, 248, 0.38) !important;
     border-radius: 10px !important;
 }
 
 [data-testid="stFileUploader"] section button:hover {
-    background-color: #ffffff !important;
-    color: #050505 !important;
+    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
+    color: #031512 !important;
+    border-color: transparent !important;
 }
 
 [data-testid="stFileUploaderFile"] {
-    color: #e5e5e5 !important;
+    color: #e2e8f0 !important;
 }
 
 [data-testid="stFileUploaderFile"] svg {
-    fill: #d4d4d4 !important;
+    fill: #67e8f9 !important;
 }
 
-/* ===== Text Area ===== */
 [data-testid="stTextArea"] textarea {
-    background-color: rgba(5, 5, 5, 0.85) !important;
-    color: #f5f5f5 !important;
-    caret-color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    background: rgba(5, 8, 15, 0.85) !important;
+    color: #f1f5f9 !important;
+    caret-color: #22d3ee !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
     border-radius: 12px !important;
 }
 
 [data-testid="stTextArea"] textarea::placeholder {
-    color: #737373 !important;
+    color: #64748b !important;
 }
 
 [data-testid="stTextArea"] textarea:focus {
-    border-color: #ffffff !important;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45) !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45) !important;
 }
 
-/* ===== Buttons (Invert on Hover) ===== */
 .stButton button,
 [data-testid="stPopover"] button,
 [data-testid="stDownloadButton"] button {
     width: 100% !important;
     min-height: 44px !important;
     height: auto !important;
-    background-color: rgba(18, 18, 18, 0.82) !important;
-    color: #f5f5f5 !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-radius: 10px !important;
+    background: rgba(15, 23, 42, 0.78) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 12px !important;
     padding: 0.62rem 1rem !important;
     font-size: 0.85rem !important;
     font-weight: 500 !important;
@@ -473,13 +465,13 @@ code {
     overflow: visible !important;
     text-overflow: clip !important;
     backdrop-filter: blur(8px) !important;
-    transition: all 0.18s ease !important;
+    transition: all 0.2s ease !important;
 }
 
 .stButton button p,
 [data-testid="stPopover"] button p,
 [data-testid="stDownloadButton"] button p {
-    color: #f5f5f5 !important;
+    color: inherit !important;
     white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: break-word !important;
@@ -491,117 +483,127 @@ code {
 .stButton button:hover,
 [data-testid="stPopover"] button:hover,
 [data-testid="stDownloadButton"] button:hover {
-    background-color: #ffffff !important;
-    border-color: #ffffff !important;
-    color: #050505 !important;
-    box-shadow: 0 0 22px rgba(255, 255, 255, 0.22) !important;
+    background: rgba(6, 182, 212, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.58) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 0 22px rgba(6, 182, 212, 0.2) !important;
+    transform: translateY(-1px);
 }
 
-.stButton button:hover p,
-.stButton button:hover span,
-[data-testid="stPopover"] button:hover p,
-[data-testid="stDownloadButton"] button:hover p {
-    color: #050505 !important;
+.stButton button[kind="primary"],
+.stButton button[data-testid="stBaseButton-primary"],
+.stButton button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
+    border: 1px solid rgba(110, 231, 183, 0.45) !important;
+    color: #031512 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 8px 26px rgba(16, 185, 129, 0.28) !important;
 }
 
-/* ===== Popover Portal (Benchmark) ===== */
+.stButton button[kind="primary"]:hover,
+.stButton button[data-testid="stBaseButton-primary"]:hover,
+.stButton button[data-testid="baseButton-primary"]:hover {
+    background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%) !important;
+    color: #020e0c !important;
+    box-shadow: 0 10px 30px rgba(6, 182, 212, 0.36) !important;
+}
+
 [data-testid="stPopoverBody"],
 [data-baseweb="popover"] > div {
-    background-color: #0b0b0b !important;
-    color: #f5f5f5 !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
+    background-color: #0b111e !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.85) !important;
 }
 
 [data-testid="stPopoverBody"] img {
-    filter: grayscale(100%) contrast(1.12);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 4px;
 }
 
 div[data-testid="stMetricLabel"] p {
-    color: #a3a3a3 !important;
+    color: #94a3b8 !important;
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
 }
 
 div[data-testid="stMetricValue"] {
-    color: #ffffff !important;
+    color: #f8fafc !important;
     font-family: 'JetBrains Mono', monospace !important;
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
 }
 
-[data-testid="stMetricDelta"] > div,
-[data-testid="stMetricDelta"] svg {
-    color: #e5e5e5 !important;
-    fill: #e5e5e5 !important;
-}
-
-/* ===== Alerts (st.info / st.warning / st.error) ===== */
 [data-testid="stAlert"] {
-    background-color: rgba(255, 255, 255, 0.06) !important;
-    color: #f5f5f5 !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    border-left: 3px solid #ffffff !important;
-    border-radius: 10px !important;
-    backdrop-filter: blur(8px) !important;
+    background: rgba(15, 23, 42, 0.78) !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-left: 3px solid #38bdf8 !important;
+    border-radius: 12px !important;
+    backdrop-filter: blur(10px) !important;
 }
 
 [data-testid="stAlert"] * {
-    color: #f5f5f5 !important;
+    color: #f1f5f9 !important;
 }
 
-[data-testid="stAlert"] svg {
-    fill: #ffffff !important;
-}
-
-/* ===== Chat Messages ===== */
 .user-msg-row {
     display: flex;
     justify-content: flex-end;
-    margin: 0.9rem 0 0.65rem 0;
+    margin: 0.85rem 0 0.65rem 0;
 }
 
 .user-msg-bubble {
-    background-color: rgba(255, 255, 255, 0.09);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    padding: 0.82rem 1.2rem;
-    border-radius: 16px 16px 4px 16px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.16) 100%);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    padding: 0.85rem 1.25rem;
+    border-radius: 18px 18px 4px 18px;
     max-width: 82%;
     font-size: 0.95rem;
-    line-height: 1.55;
+    line-height: 1.58;
     word-break: normal;
     overflow-wrap: break-word;
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .assistant-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0.65rem 0 0.55rem 0;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.58rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
     flex-wrap: wrap;
 }
 
-.assistant-name {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #ffffff;
+.assistant-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
-/* Strict Monochrome Status Badges */
+.assistant-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
 .status-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     font-weight: 600;
     font-family: 'JetBrains Mono', monospace;
     letter-spacing: 0.01em;
@@ -617,77 +619,79 @@ div[data-testid="stMetricValue"] {
 }
 
 .sb-supported {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.48);
 }
 .sb-supported .status-dot {
-    background-color: #ffffff;
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
 }
 
 .sb-contradicted {
-    background-color: #ffffff;
-    color: #050505;
-    border: 1px solid #ffffff;
+    background: rgba(244, 63, 94, 0.16);
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.55);
 }
 .sb-contradicted .status-dot {
-    background-color: #050505;
-    animation: pulseDot 1.3s ease-in-out infinite;
+    background: #f43f5e;
+    box-shadow: 0 0 8px rgba(244, 63, 94, 0.9);
+    animation: statusPulse 1.3s ease-in-out infinite;
 }
 
 .sb-partial {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: #e5e5e5;
-    border: 1px dashed rgba(255, 255, 255, 0.5);
+    background: rgba(245, 158, 11, 0.15);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.5);
 }
 .sb-partial .status-dot {
-    background-color: #d4d4d4;
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
 }
 
 .sb-insufficient {
-    background-color: rgba(255, 255, 255, 0.03);
-    color: #a3a3a3;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(148, 163, 184, 0.12);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.3);
 }
 .sb-insufficient .status-dot {
-    background-color: #737373;
+    background: #94a3b8;
 }
 
 .main-answer {
     font-size: 0.97rem;
-    line-height: 1.7;
-    color: #f5f5f5;
-    margin-bottom: 0.6rem;
+    line-height: 1.72;
+    color: #f1f5f9;
+    margin-bottom: 0.65rem;
     word-break: normal;
     overflow-wrap: break-word;
 }
 
 .detail-list {
-    margin: 0.35rem 0 0.75rem 0;
+    margin: 0.35rem 0 0.78rem 0;
     padding-left: 1.25rem;
-    color: #d4d4d4;
+    color: #cbd5e1;
     font-size: 0.93rem;
-    line-height: 1.65;
+    line-height: 1.66;
     word-break: normal;
     overflow-wrap: break-word;
 }
 
 .detail-list li {
-    margin-bottom: 0.42rem;
+    margin-bottom: 0.44rem;
 }
 
 .cite-row {
     margin-top: 0.35rem;
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.62rem;
 }
 
 .cite-tag {
     display: inline-block;
-    background-color: rgba(255, 255, 255, 0.07);
-    color: #e5e5e5;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 6px;
+    background: rgba(6, 182, 212, 0.1);
+    color: #67e8f9;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 7px;
     padding: 3px 10px;
     font-size: 0.74rem;
     font-weight: 500;
@@ -698,21 +702,20 @@ div[data-testid="stMetricValue"] {
     word-break: break-word;
 }
 
-/* ===== Expander ===== */
 [data-testid="stExpander"] details {
-    background-color: rgba(14, 14, 14, 0.82) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 10px !important;
-    backdrop-filter: blur(8px) !important;
+    background: rgba(5, 8, 15, 0.65) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-radius: 11px !important;
 }
 
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary p {
-    color: #e5e5e5 !important;
+    color: #cbd5e1 !important;
+    font-size: 0.85rem !important;
 }
 
 [data-testid="stExpander"] summary svg {
-    fill: #d4d4d4 !important;
+    fill: #38bdf8 !important;
 }
 
 div[data-testid="stExpander"] code {
@@ -720,55 +723,47 @@ div[data-testid="stExpander"] code {
     word-break: break-word !important;
 }
 
-.msg-divider {
-    border: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    margin: 1.15rem 0 0.85rem 0;
-}
-
-/* ===== Bottom Chat Input ===== */
 [data-testid="stChatInput"] {
-    max-width: 980px !important;
+    max-width: 1020px !important;
     margin: 0 auto !important;
 }
 
 [data-testid="stChatInput"] > div {
-    background-color: rgba(14, 14, 14, 0.92) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    background: rgba(11, 17, 29, 0.92) !important;
+    border: 1px solid rgba(56, 189, 248, 0.3) !important;
     border-radius: 26px !important;
     padding: 4px 10px !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
-    backdrop-filter: blur(12px) !important;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(16, 185, 129, 0.08) !important;
+    backdrop-filter: blur(14px) !important;
 }
 
 [data-testid="stChatInput"] textarea {
-    color: #ffffff !important;
-    caret-color: #ffffff !important;
+    color: #f8fafc !important;
+    caret-color: #22d3ee !important;
     font-size: 0.95rem !important;
 }
 
 [data-testid="stChatInput"] textarea::placeholder {
-    color: #737373 !important;
+    color: #64748b !important;
 }
 
 [data-testid="stChatInputSubmitButton"] {
-    background-color: #ffffff !important;
-    color: #050505 !important;
+    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
+    color: #031512 !important;
     border-radius: 50% !important;
 }
 
 [data-testid="stChatInputSubmitButton"] svg {
-    fill: #050505 !important;
+    fill: #031512 !important;
 }
 </style>
 
-<div class="noir-bg" aria-hidden="true">
-<div class="noir-fog"></div>
-<div class="noir-grid"></div>
-<div class="noir-radar"></div>
-<div class="noir-scanline"></div>
-<div class="noir-grain"></div>
-<div class="noir-vignette"></div>
+<div class="fx-bg" aria-hidden="true">
+<div class="fx-orb-a"></div>
+<div class="fx-orb-b"></div>
+<div class="fx-dots"></div>
+<div class="fx-beam"></div>
+<div class="fx-vignette"></div>
 </div>
 """,
     unsafe_allow_html=True,
@@ -957,8 +952,14 @@ else:
         else "No document loaded"
     )
 
+dot_cls = "doc-pill-dot" if active_chunks else "doc-pill-dot idle"
 st.markdown(
-    f'<div class="brand-bar">{LOGO_HTML_LG}<span class="brand-name">EvidenceVerify</span><span class="doc-pill">{html.escape(active_label)}</span></div>',
+    f'<div class="top-shell">'
+    f'<div class="brand-group">{LOGO_HTML_LG}'
+    f'<div><div class="brand-name">EvidenceVerify</div>'
+    f'<div class="brand-sub">LOCAL &middot; API-FREE ENGINE</div></div></div>'
+    f'<span class="doc-pill"><span class="{dot_cls}"></span>{html.escape(active_label)}</span>'
+    f'</div>',
     unsafe_allow_html=True,
 )
 
@@ -1043,7 +1044,7 @@ for col, item in zip(nav_cols, nav_items):
                 st.session_state.use_default_corpus = False
                 st.rerun()
 
-st.markdown('<hr class="noir-divider">', unsafe_allow_html=True)
+st.markdown('<hr class="shell-divider">', unsafe_allow_html=True)
 
 
 def render_assistant_reply(msg: Dict[str, Any]):
@@ -1060,56 +1061,61 @@ def render_assistant_reply(msg: Dict[str, Any]):
         badge_cls = "sb-partial"
         badge_text = "Partially Supported"
 
-    st.markdown(
-        f'<div class="assistant-head">'
-        f"{LOGO_HTML_SM}"
-        f'<span class="assistant-name">EvidenceVerify</span>'
-        f'<span class="status-badge {badge_cls}"><span class="status-dot"></span>{badge_text} &bull; {msg["latency_ms"]} ms</span>'
-        f"</div>",
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        f'<div class="main-answer">{html.escape(msg["answer_body"])}</div>',
-        unsafe_allow_html=True,
-    )
-
-    if msg.get("supporting_points"):
-        items_html = "".join(
-            f"<li>{html.escape(pt)}</li>" for pt in msg["supporting_points"]
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="assistant-head">'
+            f'<span class="assistant-brand">{LOGO_HTML_SM}'
+            f'<span class="assistant-name">EvidenceVerify</span></span>'
+            f'<span class="status-badge {badge_cls}"><span class="status-dot"></span>{badge_text} &bull; {msg["latency_ms"]} ms</span>'
+            f"</div>",
+            unsafe_allow_html=True,
         )
-        st.markdown(f'<ul class="detail-list">{items_html}</ul>', unsafe_allow_html=True)
 
-    for flag in msg.get("flags", []):
-        st.warning(flag)
-
-    if msg.get("all_citations"):
-        tags_html = "".join(
-            f'<span class="cite-tag">{html.escape(c)}</span>'
-            for c in msg["all_citations"]
+        st.markdown(
+            f'<div class="main-answer">{html.escape(msg["answer_body"])}</div>',
+            unsafe_allow_html=True,
         )
-        st.markdown(f'<div class="cite-row">{tags_html}</div>', unsafe_allow_html=True)
 
-    if msg.get("trace"):
-        with st.expander("Verification Trace & Logic Rules"):
-            for idx, t in enumerate(msg["trace"], start=1):
-                st.markdown(
-                    f"**Sub-Query {idx}:** `{_safe_code(t['query'])}`  \n"
-                    f"Status: `{_safe_code(t['status'])}`  \n"
-                    f"Logic Rule: `{_safe_code(t['applied_rule'])}`  \n"
-                    f"Score: `{_safe_code(t['confidence_score'])}`  \n"
-                    f"Citation: `{_safe_code(t.get('citation') or 'None')}`"
-                )
+        if msg.get("supporting_points"):
+            items_html = "".join(
+                f"<li>{html.escape(pt)}</li>" for pt in msg["supporting_points"]
+            )
+            st.markdown(f'<ul class="detail-list">{items_html}</ul>', unsafe_allow_html=True)
 
-    st.markdown('<hr class="msg-divider">', unsafe_allow_html=True)
+        for flag in msg.get("flags", []):
+            st.warning(flag)
+
+        if msg.get("all_citations"):
+            tags_html = "".join(
+                f'<span class="cite-tag">{html.escape(c)}</span>'
+                for c in msg["all_citations"]
+            )
+            st.markdown(f'<div class="cite-row">{tags_html}</div>', unsafe_allow_html=True)
+
+        if msg.get("trace"):
+            with st.expander("Verification Trace & Logic Rules"):
+                for idx, t in enumerate(msg["trace"], start=1):
+                    st.markdown(
+                        f"**Sub-Query {idx}:** `{_safe_code(t['query'])}`  \n"
+                        f"Status: `{_safe_code(t['status'])}`  \n"
+                        f"Logic Rule: `{_safe_code(t['applied_rule'])}`  \n"
+                        f"Score: `{_safe_code(t['confidence_score'])}`  \n"
+                        f"Citation: `{_safe_code(t.get('citation') or 'None')}`"
+                    )
 
 
 if not st.session_state.messages:
     st.markdown(
         """
-<div class="welcome-header">
+<div class="hero-wrap">
+<div class="hero-eyebrow"><span class="eyebrow-dot"></span>Evidence-Grounded Verification</div>
 <div class="welcome-title">EvidenceVerify</div>
-<div class="welcome-sub">Upload any PDF or paste text to verify factual claims, retrieve cited evidence, and block unsupported answers.</div>
+<div class="welcome-sub">Upload any PDF or paste reference text to cross-check claims, retrieve cited passages, and catch contradictions with zero external LLM calls.</div>
+<div class="chip-row">
+<span class="cap-chip">PEAS Agent</span>
+<span class="cap-chip">FAISS Heuristic Search</span>
+<span class="cap-chip">Deterministic Logic Rules</span>
+</div>
 </div>
 """,
         unsafe_allow_html=True,
@@ -1132,7 +1138,7 @@ if not st.session_state.messages:
                     placeholder="Paste lecture notes, articles, or policy text here...",
                     key="pasted_notes_area",
                 )
-                if st.button("Use Pasted Text", key="use_pasted_btn"):
+                if st.button("Use Pasted Text", key="use_pasted_btn", type="primary"):
                     if notes_input.strip():
                         pasted_chunks = smart_chunk_text(
                             notes_input, "pasted_notes.txt", 1.0
@@ -1188,7 +1194,7 @@ if not st.session_state.messages:
         st.write("")
         _, mid_btn, _ = st.columns([1.2, 1.6, 1.2])
         with mid_btn:
-            if st.button("Load Sample Corpus", key="load_sample_btn"):
+            if st.button("Load Sample Corpus", key="load_sample_btn", type="primary"):
                 st.session_state.use_default_corpus = True
                 st.rerun()
 
@@ -1304,7 +1310,7 @@ if user_prompt:
                         and ev.chunk.chunk_id not in seen_bullets
                         and ev_text not in joined_primary
                     ):
-                        supporting_bullets.append(f"{ev.chunk.text} [{ev.chunk.chunk_id}]")
+                        supporting_bullets.append(f"{ev.chunk.text} [{ev.chunk_id}]")
                         seen_bullets.add(ev.chunk.chunk_id)
                         all_cites.append(ev.chunk.chunk_id)
                         added_for_sq += 1
